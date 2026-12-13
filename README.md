@@ -1,5 +1,12 @@
 <p align="center"><img src="docs/logo.png" alt="Goblin Commentary" width="200"></p>
 
+<p align="center">
+  <a href="https://github.com/TheJakov/GoblinCommentary/releases"><img src="https://img.shields.io/github/v/release/TheJakov/GoblinCommentary?include_prereleases&color=e8b630" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/TheJakov/GoblinCommentary" alt="License: MIT"></a>
+  <a href="https://github.com/TheJakov/GoblinCommentary/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/TheJakov/GoblinCommentary/release.yml?event=push&label=release%20build" alt="Release build"></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/WoW%3A%20Forever-1.60.1-e8b630?logo=battledotnet&logoColor=white" alt="WoW: Forever 1.60.1"></a>
+</p>
+
 # Goblin Commentary
 
 > *"Time is money, friend. And we're wasting both."*
@@ -92,7 +99,7 @@ Rare or better items, milestones, dry streaks, deaths and level-ups always get a
 
 | Client | Status |
 |---|---|
-| Classic (Interface 16001) | ✅ Tested |
+| World of Warcraft: Forever (1.60.1, Interface 16001) | ✅ Tested |
 | Retail, MoP Classic, Classic Era | ⚠️ Listed in the `.toc` but not yet verified |
 
 Loot and money are detected by parsing the localized chat strings (`LOOT_ITEM_SELF`, `GOLD_AMOUNT`, …), so detection should work in any client language. **The commentary itself is English only.**

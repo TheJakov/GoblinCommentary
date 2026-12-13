@@ -39,7 +39,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 
 ## Usage
 
-Drag the frame wherever you like. Click Grizzik to poke him. Hover for stats.
+Grizzik starts in the top-left corner of the screen. Drag the frame wherever you like. Click Grizzik to poke him. Hover for stats.
 
 | Command | Description |
 |---|---|
@@ -55,6 +55,7 @@ Drag the frame wherever you like. Click Grizzik to poke him. Hover for stats.
 | `/goblin 2d` | Use the 2D faces instead of the 3D model |
 | `/goblin zoom 0.5-5` | Camera distance (`1` = face close-up, higher = more body) |
 | `/goblin nudge x y` | Shift the model inside its frame; no arguments resets |
+| `/goblin resetpos` | Move the frame back to its default spot (top-left) |
 | `/goblin reset` | Reset all settings, stats and position |
 
 ### How chatty is he?

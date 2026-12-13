@@ -309,6 +309,10 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
         local c = cats[math.random(#cats)]
         GC:Say(c, { item = "[Linen Cloth]", count = 40, streak = 30, gold = formatMoney(1234567) },
             { hype = (c == "epic" or c == "rare" or c == "money_big"), jackpot = (c == "epic" or c == "money_big") })
+    elseif cmd == "resetpos" then
+        db.point = nil
+        GC.UI:ResetPosition()
+        print_("Back in my corner.")
     elseif cmd == "reset" then
         GoblinCommentaryDB = nil
         GoblinCommentaryDB = {}
@@ -317,6 +321,6 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
         GC.UI:ResetPosition(); GC.UI:Refresh()
         print_("Reset. Who am I? Where's my gold?")
     else
-        print_("/goblin lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | reset")
+        print_("/goblin lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | resetpos | reset")
     end
 end

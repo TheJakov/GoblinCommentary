@@ -243,7 +243,9 @@ function UI:ResetPosition()
     if p then
         f:SetPoint(p[1], UIParent, p[2], p[3], p[4])
     else
-        f:SetPoint("CENTER", UIParent, "CENTER", 300, -150)
+        -- top-left corner is usually free of other addons; the offset leaves room for the
+        -- goblin, who sticks out ~40px left of and ~120px above the panel
+        f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 50, -130)
     end
 end
 

@@ -138,6 +138,7 @@ function O:Build()
     local getMeta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
     local version = getMeta and getMeta(ADDON, "Version") or ""
     if version:find("@") then version = "dev" end
+    version = version:gsub("^v", "") -- release tags already start with "v"
 
     local title = p:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
     title:SetPoint("TOPLEFT", 16, -16)

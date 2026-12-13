@@ -14,7 +14,7 @@ local defaults = {
     idleChatter = true,
     sound = true,           -- loot-toast sound on big moments
     quietCombat = true,     -- hold comments during combat, catch up afterwards
-    quietInstance = false,  -- hold comments in dungeons, raids, arenas and battlegrounds
+    quietInstance = true,   -- hold comments in dungeons, raids, arenas and battlegrounds
     welcomed = false,       -- first-run message shown
     -- appearance
     idleEmotes = true,

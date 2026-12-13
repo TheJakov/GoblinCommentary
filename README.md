@@ -184,7 +184,7 @@ Releases are built by the [BigWigsMods packager](https://github.com/BigWigsMods/
    ```
 3. The workflow builds `GoblinCommentary-v1.0.0-forever.zip`, stamps the version into the `.toc`, attaches the zip to a GitHub release and uploads it to every site with a secret set: `CF_API_KEY` (CurseForge), `WAGO_API_TOKEN` (Wago) or `WOWI_API_TOKEN` (WoWInterface).
 
-`tools/`, the README and the changelog stay out of the zip.
+`tools/`, `docs/`, the README and the changelog stay out of the zip.
 
 ## Roadmap
 

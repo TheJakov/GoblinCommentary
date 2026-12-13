@@ -169,7 +169,7 @@ function UI:Init()
 
     -- every so often he emotes by himself, depending on mood
     C_Timer.NewTicker(14, function()
-        if self.use3D and not self.busy and f:IsVisible() and math.random() < 0.6 then
+        if GC.db.idleEmotes and self.use3D and not self.busy and f:IsVisible() and math.random() < 0.6 then
             self:Emote(pick(IDLE[GC:MoodLabel():lower()]))
         end
     end)
@@ -179,6 +179,9 @@ end
 -- 3D goblin
 ----------------------------------------------------------------------
 function UI:LoadGoblin(i)
+    if i == 1 then self.loadToken = {} end
+    local token = self.loadToken
+    if GC.db.use2D then return self:Use2D() end
     local ids = GC.db.displayID and { GC.db.displayID } or self.DISPLAY_IDS
     local id = ids[i]
     if not id then return self:Use2D() end
@@ -193,6 +196,7 @@ function UI:LoadGoblin(i)
     C_Timer.After(1, function() self:FrameCamera() end)
     -- if nothing loaded, try the next goblin, then give up and draw him
     C_Timer.After(2, function()
+        if self.loadToken ~= token or not self.use3D then return end -- a newer choice took over
         local ok = not self.model.GetModelFileID or (self.model:GetModelFileID() or 0) > 0
         if not ok then self:LoadGoblin(i + 1) end
     end)
@@ -210,10 +214,10 @@ function UI:FrameCamera()
     local m = self.model
     -- full portrait zoom keeps the camera aimed at the head; distance scale backs off along that line
     m:SetPortraitZoom(1)
-    m:SetCamDistanceScale(GC.db.camDist or 2.6)
+    m:SetCamDistanceScale(GC.db.camDist)
     m:SetPosition(0, 0, 0)
     if m.SetViewTranslation then
-        local n = GC.db.nudge or { 0, 0 }
+        local n = GC.db.nudge
         m:SetViewTranslation(n[1], n[2])
     end
     m:SetRotation(0.12)
@@ -251,6 +255,7 @@ end
 
 function UI:Refresh()
     if not self.frame then return end
+    self.frame:SetScale(GC.db.scale)
     self.frame:SetShown(not GC.db.hidden)
 end
 
@@ -299,12 +304,12 @@ function UI:Say(msg, opts)
         self.bounce:Stop()
         self.bounce:Play()
         if opts.jackpot and not self.use3D then self:SetFace("jackpot") end
-        if SOUNDKIT and SOUNDKIT.UI_EPICLOOT_TOAST and opts.sound ~= false then
+        if GC.db.sound and SOUNDKIT and SOUNDKIT.UI_EPICLOOT_TOAST then
             PlaySound(SOUNDKIT.UI_EPICLOOT_TOAST)
         end
     end
 
-    local duration = 4 + #msg / 25
+    local duration = (4 + #msg / 25) * GC.db.bubbleTime
     if self.use3D then
         -- yap first, then react
         self:Emote(opts.hype and A.exclaim or A.talk, 1.6)

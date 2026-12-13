@@ -43,7 +43,7 @@ Grizzik starts in the top-left corner of the screen. Drag the frame wherever you
 
 | Command | Description |
 |---|---|
-| `/goblin` or `/gc` | Show all commands |
+| `/goblin` or `/gc` | Open the options panel |
 | `/goblin lock` / `unlock` | Lock or unlock the frame position |
 | `/goblin mute` / `unmute` | Silence his commentary |
 | `/goblin show` / `hide` | Show or hide the frame |
@@ -57,6 +57,15 @@ Grizzik starts in the top-left corner of the screen. Drag the frame wherever you
 | `/goblin nudge x y` | Shift the model inside its frame; no arguments resets |
 | `/goblin resetpos` | Move the frame back to its default spot (top-left) |
 | `/goblin reset` | Reset all settings, stats and position |
+| `/goblin help` | List all commands in chat |
+
+### Options panel
+
+Everything is configurable in game under **Esc → Options → AddOns → Goblin Commentary**, or with `/goblin`. Changes apply instantly.
+
+- **Behaviour**: show/hide, lock, mute, chattiness, comments on deaths and level-ups, vendor tips, idle remarks, loot sound, bubble duration
+- **Appearance**: goblin model (Krazek, Booty Bay Bruiser, Gadgetzan Bruiser or 2D faces), idle emotes, scale, camera distance, model offset
+- **Stats**: lifetime stats, with buttons to reset stats, restore default settings or reset everything
 
 ### How chatty is he?
 
@@ -84,6 +93,7 @@ GoblinCommentary/
 ├── GoblinCommentary.toc   # Addon manifest
 ├── Core.lua               # Events, loot/money parsing, mood, reactions, slash commands
 ├── UI.lua                 # Frame, 3D model, animations, speech bubble, mood bar
+├── Options.lua            # In-game options panel
 ├── Lines.lua              # Every line Grizzik can say
 ├── media/                 # 2D fallback faces (128×128 TGA)
 └── tools/faces.py         # Generator for the 2D faces
@@ -130,7 +140,7 @@ python3 -m venv .venv && .venv/bin/pip install pillow
 - [ ] Verify Retail and other Classic flavors
 - [ ] End-of-session roast summary
 - [ ] Goblin voice lines
-- [ ] In-game options panel
+- [x] In-game options panel
 - [ ] Localization
 
 ## License

@@ -8,6 +8,18 @@ local defaults = {
     hidden = false,
     mood = 50,
     point = nil,
+    -- reactions
+    reactDeathLevel = true, -- comment on deaths and level-ups
+    vendorTips = true,
+    idleChatter = true,
+    sound = true,           -- loot-toast sound on big moments
+    -- appearance
+    idleEmotes = true,
+    use2D = false,
+    scale = 1,
+    camDist = 2.9,
+    nudge = { 0, 0 },
+    bubbleTime = 1,         -- multiplier on how long the bubble stays up
     stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil },
 }
 
@@ -204,6 +216,47 @@ function GC:OnMoney(copper)
 end
 
 ----------------------------------------------------------------------
+-- Shared helpers (slash commands + options panel)
+----------------------------------------------------------------------
+GC.defaults = defaults
+GC.FormatMoney = formatMoney
+
+function GC:Test()
+    local cats = { "grey", "uncommon", "rare", "epic", "repeat_item", "drought", "money_big" }
+    local c = cats[math.random(#cats)]
+    self:Say(c, { item = "[Linen Cloth]", count = 40, streak = 30, gold = formatMoney(1234567) },
+        { hype = (c == "epic" or c == "rare" or c == "money_big"), jackpot = (c == "epic" or c == "money_big") })
+end
+
+-- Apply everything that depends on settings
+function GC:ApplySettings()
+    self.UI:ResetPosition()
+    self.UI:Refresh()
+    self.UI:LoadGoblin(1)
+    self.UI:UpdateMood()
+end
+
+-- Settings back to defaults; keeps stats, mood and position
+function GC:ResetSettings()
+    local keep = { stats = self.db.stats, mood = self.db.mood, point = self.db.point }
+    wipe(self.db)
+    copyDefaults(defaults, self.db)
+    for k, v in pairs(keep) do self.db[k] = v end
+    self:ApplySettings()
+end
+
+function GC:ResetStats()
+    wipe(self.db.stats)
+    copyDefaults(defaults.stats, self.db.stats)
+end
+
+function GC:ResetAll()
+    wipe(self.db)
+    copyDefaults(defaults, self.db)
+    self:ApplySettings()
+end
+
+----------------------------------------------------------------------
 -- Events
 ----------------------------------------------------------------------
 local f = CreateFrame("Frame")
@@ -222,6 +275,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
         GC.db = GoblinCommentaryDB
     elseif event == "PLAYER_LOGIN" then
         GC.UI:Init()
+        GC.Options:Init()
         C_Timer.After(3, function() GC:Say("greeting") end)
         -- mood slowly drifts back to neutral
         C_Timer.NewTicker(60, function()
@@ -230,7 +284,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
         end)
         -- the occasional unprompted remark when things are quiet
         C_Timer.NewTicker(45, function()
-            if GC.db.chatty < 2 or InCombatLockdown() then return end
+            if not GC.db.idleChatter or GC.db.chatty < 2 or InCombatLockdown() then return end
             if GetTime() - session.lastCommentAt < 120 then return end
             if math.random() < (GC.db.chatty == 3 and 0.5 or 0.25) then GC:Say("idle") end
         end)
@@ -245,13 +299,13 @@ f:SetScript("OnEvent", function(_, event, arg1)
         GC:OnMoney(parseMoney(arg1))
     elseif event == "PLAYER_DEAD" then
         GC:AdjustMood(-8)
-        GC:Say("death")
+        if GC.db.reactDeathLevel then GC:Say("death") end
     elseif event == "PLAYER_LEVEL_UP" then
         GC:AdjustMood(15)
-        GC:Say("levelup", { level = arg1 }, { hype = true })
+        if GC.db.reactDeathLevel then GC:Say("levelup", { level = arg1 }, { hype = true }) end
     elseif event == "MERCHANT_SHOW" then
         -- don't nag on every vendor visit
-        if GetTime() - (session.lastVendor or 0) > 300 and math.random() < 0.6 then
+        if GC.db.vendorTips and GetTime() - (session.lastVendor or 0) > 300 and math.random() < 0.6 then
             session.lastVendor = GetTime()
             GC:Say("vendor")
         end
@@ -285,42 +339,39 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
     elseif cmd == "model" then
         -- /goblin model 7102  -> use that display ID;  /goblin model  -> back to default
         db.displayID = tonumber(rest)
+        db.use2D = false
         GC.UI:LoadGoblin(1)
         print_(db.displayID and ("Model: display " .. db.displayID) or "Model: default goblins")
     elseif cmd == "2d" then
-        GC.UI:Use2D()
+        db.use2D = true
+        GC.UI:LoadGoblin(1)
     elseif cmd == "zoom" then
         local n = tonumber(rest)
         if n then db.camDist = math.max(0.5, math.min(5, n)); GC.UI:FrameCamera() end
-        print_("Camera distance: " .. (db.camDist or 2.6) .. " (1 = face close-up, 3 = more body)")
+        print_("Camera distance: " .. db.camDist .. " (1 = face close-up, 3 = more body)")
     elseif cmd == "nudge" then
         -- shift the goblin inside his circle, in pixels: /goblin nudge 5 -3
         local x, y = rest:match("^(%-?[%d%.]+)%s+(%-?[%d%.]+)$")
-        db.nudge = x and { tonumber(x), tonumber(y) } or nil
+        db.nudge = x and { tonumber(x), tonumber(y) } or { 0, 0 }
         GC.UI:FrameCamera()
-        print_(db.nudge and ("Nudge: %s, %s"):format(x, y) or "Nudge reset.")
+        print_(x and ("Nudge: %s, %s"):format(x, y) or "Nudge reset.")
     elseif cmd == "stats" then
         local s = db.stats
         print_(("Loots: %d  Greys: %d  Epics+: %d  Coin: %s  Mood: %s (%d)"):format(
             s.loots, s.greys, s.epics, formatMoney(s.copper), GC:MoodLabel(), db.mood))
         if s.bestLink then print_("Best ever: " .. s.bestLink) end
     elseif cmd == "test" then
-        local cats = { "grey", "uncommon", "rare", "epic", "repeat_item", "drought", "money_big" }
-        local c = cats[math.random(#cats)]
-        GC:Say(c, { item = "[Linen Cloth]", count = 40, streak = 30, gold = formatMoney(1234567) },
-            { hype = (c == "epic" or c == "rare" or c == "money_big"), jackpot = (c == "epic" or c == "money_big") })
+        GC:Test()
     elseif cmd == "resetpos" then
         db.point = nil
         GC.UI:ResetPosition()
         print_("Back in my corner.")
     elseif cmd == "reset" then
-        GoblinCommentaryDB = nil
-        GoblinCommentaryDB = {}
-        copyDefaults(defaults, GoblinCommentaryDB)
-        GC.db = GoblinCommentaryDB
-        GC.UI:ResetPosition(); GC.UI:Refresh()
+        GC:ResetAll()
         print_("Reset. Who am I? Where's my gold?")
+    elseif cmd == "" or cmd == "options" or cmd == "config" or cmd == "settings" then
+        GC.Options:Open()
     else
-        print_("/goblin lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | resetpos | reset")
+        print_("/goblin (options) | lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | resetpos | reset")
     end
 end

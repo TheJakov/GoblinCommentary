@@ -1,0 +1,139 @@
+# Goblin Commentary
+
+> *"Time is money, friend. And we're wasting both."*
+
+A World of Warcraft addon that gives you **Grizzik**, a loot goblin who has opinions about everything you pick up. He roasts your grey drops, loses his mind over epics, sulks through dry streaks, and judges you every time you die.
+
+Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with your luck, and his animations, mood bar and frame color all follow it.
+
+---
+
+## Features
+
+- **Live loot commentary**: a speech bubble reacts to every item and coin you loot, with 150+ lines across every quality tier.
+- **Mood system**: good loot cheers him up, junk and deaths drag him down, and he drifts back to neutral over time.
+  `Despairing → Grumpy → Content → Giddy → Ecstatic`
+- **Animated 3D goblin**: uses the game's own goblin models. He talks, then reacts: he dances on epics, applauds blues, makes rude gestures at greys and cries through droughts. Left alone, he emotes on his own according to his mood.
+- **Mood colors**: the mood bar, the frame border and the mood label share one color, from red through yellow to green, and turn cold blue when he despairs.
+- **Things he notices**:
+  - **Repeats**: 10, 20, 40, 80… of the same item in one session (*"40x Linen Cloth. Are we opening a Linen Cloth store?"*)
+  - **Dry streaks**: 15, 30, 50… loots without a green
+  - **Big paydays**: 100g+ in one loot, plus mockery for anything under a silver
+  - **Deaths, level-ups and vendor visits**
+  - **Idle remarks**: the odd unprompted aside when things are quiet
+- **Lifetime stats**: total loots, greys suffered, epics found and your best drop ever (hover over the frame).
+- **Fallback art**: if the 3D model can't load, he switches to hand-made 2D mood faces.
+
+## Installation
+
+### CurseForge
+*Coming soon.*
+
+### Manual
+1. Download or clone this repository.
+2. Put the folder in your AddOns directory and name it **`GoblinCommentary`** (the name must match the `.toc` file):
+   ```
+   World of Warcraft/<client>/Interface/AddOns/GoblinCommentary/
+   ```
+3. Restart the game and enable **Goblin Commentary** in the AddOns list.
+
+## Usage
+
+Drag the frame wherever you like. Click Grizzik to poke him. Hover for stats.
+
+| Command | Description |
+|---|---|
+| `/goblin` or `/gc` | Show all commands |
+| `/goblin lock` / `unlock` | Lock or unlock the frame position |
+| `/goblin mute` / `unmute` | Silence his commentary |
+| `/goblin show` / `hide` | Show or hide the frame |
+| `/goblin chatty 1-3` | `1` big moments only · `2` normal (default) · `3` comments on everything |
+| `/goblin mood 0-100` | Set his mood directly |
+| `/goblin stats` | Print lifetime stats to chat |
+| `/goblin test` | Say a random line |
+| `/goblin model [id]` | Use a different goblin display ID; no argument restores the default |
+| `/goblin 2d` | Use the 2D faces instead of the 3D model |
+| `/goblin zoom 0.5-5` | Camera distance (`1` = face close-up, higher = more body) |
+| `/goblin nudge x y` | Shift the model inside its frame; no arguments resets |
+| `/goblin reset` | Reset all settings, stats and position |
+
+### How chatty is he?
+
+Rare or better items, milestones, dry streaks, deaths and level-ups always get a comment. Everyday loot only sometimes does:
+
+| Level | Chance to comment | Cooldown |
+|---|---|---|
+| 1 | never | n/a |
+| 2 | 35% | 12s |
+| 3 | always | 3s |
+
+## Compatibility
+
+| Client | Status |
+|---|---|
+| Classic (Interface 16001) | ✅ Tested |
+| Retail, MoP Classic, Classic Era | ⚠️ Listed in the `.toc` but not yet verified |
+
+Loot and money are detected by parsing the localized chat strings (`LOOT_ITEM_SELF`, `GOLD_AMOUNT`, …), so detection should work in any client language. **The commentary itself is English only.**
+
+## Project structure
+
+```
+GoblinCommentary/
+├── GoblinCommentary.toc   # Addon manifest
+├── Core.lua               # Events, loot/money parsing, mood, reactions, slash commands
+├── UI.lua                 # Frame, 3D model, animations, speech bubble, mood bar
+├── Lines.lua              # Every line Grizzik can say
+├── media/                 # 2D fallback faces (128×128 TGA)
+└── tools/faces.py         # Generator for the 2D faces
+```
+
+## Development
+
+### Live reload
+Symlink the repo into your AddOns folder so changes show up after a `/reload`:
+```sh
+ln -s "$(pwd)" "/Applications/World of Warcraft/<client>/Interface/AddOns/GoblinCommentary"
+```
+- **`.lua` edits**: `/reload` is enough.
+- **New files or `.toc` changes**: restart the game client.
+
+### Adding lines
+Everything he says lives in [`Lines.lua`](Lines.lua), grouped by category. Lines can use these placeholders:
+
+| Placeholder | Value |
+|---|---|
+| `{item}` | Item link |
+| `{count}` | Milestone count (repeat lines) |
+| `{streak}` | Loots since the last green (drought lines) |
+| `{gold}` | Formatted coin amount |
+| `{level}` | New level (level-up lines) |
+| `{name}` | Player name |
+| `{mood}` | Current mood label |
+
+The same line never plays twice in a row within a category.
+
+### Reactions and animations
+The animation for each category (`REACT`) and the idle emotes for each mood (`IDLE`) are defined at the top of [`UI.lua`](UI.lua) using `AnimationData` IDs.
+
+### Regenerating the 2D faces
+The faces are drawn as SVG, rendered with headless Chrome and converted to TGA with Pillow:
+```sh
+python3 -m venv .venv && .venv/bin/pip install pillow
+.venv/bin/python tools/faces.py media
+```
+
+## Roadmap
+
+- [ ] CurseForge / Wago release with an automated packager
+- [ ] Verify Retail and other Classic flavors
+- [ ] End-of-session roast summary
+- [ ] Goblin voice lines
+- [ ] In-game options panel
+- [ ] Localization
+
+## License
+
+All rights reserved. A license will be chosen before the public release.
+
+*World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This project is not affiliated with or endorsed by Blizzard.*

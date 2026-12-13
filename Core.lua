@@ -265,9 +265,9 @@ GC.FormatMoney = formatMoney
 -- Pokes: every click counts, he only answers when he isn't already talking
 local POKE_MARKS = { [10] = true, [25] = true, [50] = true, [100] = true, [250] = true, [500] = true, [1000] = true }
 local POKE_RANKS = {
-    { 1000, "Legally a stalker" },
+    { 1000, "Booty Bay's Most Wanted" },
     { 500, "Banned from Booty Bay" },
-    { 250, "Restraining order pending" },
+    { 250, "Banned from the Auction House" },
     { 100, "HR has been notified" },
     { 50, "Serial poker" },
     { 10, "Mildly annoying" },

@@ -5,6 +5,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TheJakov/GoblinCommentary" alt="License: MIT"></a>
   <a href="https://github.com/TheJakov/GoblinCommentary/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/TheJakov/GoblinCommentary/release.yml?event=push&label=release%20build" alt="Release build"></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/WoW%3A%20Forever-1.60.1-e8b630?logo=battledotnet&logoColor=white" alt="WoW: Forever 1.60.1"></a>
+  <a href="https://buymeacoffee.com/jakov"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
 # Goblin Commentary
@@ -33,7 +34,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
   - **Full bags**: pure goblin panic when loot gets left behind
   - **Deaths, level-ups and vendor visits**
   - **Idle remarks**: the odd unprompted aside when things are quiet
-- **Lifetime stats**: total loots, greys suffered, epics found and your best drop ever (hover over the frame). Every poke is counted as a "harassment report", from *Model client* up to *Legally a stalker*, and poke milestones get their own lines.
+- **Lifetime stats**: total loots, greys suffered, epics found and your best drop ever (hover over the frame). Every poke is counted as a "harassment report", from *Model client* up to *Booty Bay's Most Wanted*, and poke milestones get their own lines.
 - **Fallback art**: if the 3D model can't load, he switches to hand-made 2D mood faces.
 
 ## Installation
@@ -173,6 +174,12 @@ Releases are built by the [BigWigsMods packager](https://github.com/BigWigsMods/
 - [ ] Goblin voice lines
 - [x] In-game options panel
 - [ ] Localization
+
+## Support
+
+If Grizzik made you laugh, you can [buy me a coffee ☕](https://buymeacoffee.com/jakov). He'd want you to know it's going straight into his retirement fund.
+
+Bug reports, ideas and new lines are just as welcome: open an [issue](https://github.com/TheJakov/GoblinCommentary/issues).
 
 ## License
 

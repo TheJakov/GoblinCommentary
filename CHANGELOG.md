@@ -1,5 +1,9 @@
 # Goblin Commentary
 
+## Unreleased
+
+- New top poke ranks: *Banned from the Auction House* (250) and *Booty Bay's Most Wanted* (1000)
+
 ## v1.0.0-beta4
 
 Changes since beta3:

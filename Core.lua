@@ -218,7 +218,7 @@ function GC:React(link, quality, itemID, qty)
         if quality == 2 then
             self:Say("uncommon", vars)
         elseif db.mood < 25 then
-            self:Say("grumpy", vars)
+            self:Say("grumpy", vars, { grey = quality == 0 }) -- grumpy about a grey still gets its emote
         else
             self:Say(quality == 0 and "grey" or "common", vars)
         end

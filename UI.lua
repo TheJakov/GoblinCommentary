@@ -39,6 +39,17 @@ local REACT = {
 }
 
 local function pick(t) return t and t[math.random(#t)] end
+
+-- Emote budget: one emote per window, shared by idle emotes and reactions.
+-- Window length (seconds) depends on mood: big feelings, more movement.
+local PACE = {
+    ecstatic = { 45, 70 }, grumpy = { 45, 70 }, despairing = { 60, 90 },
+    giddy = { 60, 100 }, content = { 90, 120 },
+}
+-- These always get their emote, budget or not (and still reset it)
+local GUARANTEED = {
+    epic = true, legendary = true, money_big = true, levelup = true, catchup_good = true, grey = true,
+}
 local BACKDROP = {
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -176,12 +187,14 @@ function UI:Init()
     self:UpdateMood()
     self:Refresh()
 
-    -- every so often he emotes by himself, depending on mood
-    C_Timer.NewTicker(14, function()
-        if GC.db.idleEmotes and self.use3D and not self.busy and f:IsVisible() and not GC:IsQuiet()
-            and math.random() < 0.6 then
+    -- when the emote window comes round he does something by himself, depending on mood
+    self:ScheduleNextEmote()
+    C_Timer.NewTicker(5, function()
+        if GetTime() < self.nextEmoteAt then return end
+        if GC.db.idleEmotes and self.use3D and not self.busy and f:IsVisible() and not GC:IsQuiet() then
             self:Emote(pick(IDLE[GC:MoodLabel():lower()]))
         end
+        self:ScheduleNextEmote()
     end)
 end
 
@@ -232,6 +245,11 @@ function UI:FrameCamera()
     end
     m:SetRotation(0.12)
     if not self.busy then m:SetAnimation(A.stand) end
+end
+
+function UI:ScheduleNextEmote()
+    local p = PACE[GC:MoodLabel():lower()] or { 45, 120 }
+    self.nextEmoteAt = GetTime() + math.random(p[1], p[2])
 end
 
 function UI:Emote(anim, seconds)
@@ -321,11 +339,19 @@ function UI:Say(msg, opts)
 
     local duration = (4 + #msg / 25) * GC.db.bubbleTime
     if self.use3D then
-        -- yap first, then react
-        self:Emote(opts.hype and A.exclaim or A.talk, 1.6)
+        -- normal lines: no talking animation, the bubble is enough.
+        -- a reaction only if it's guaranteed or the emote window is open; either way it uses the window
         local react = pick(REACT[opts.category])
-        if react then
-            C_Timer.After(1.6, function() self:Emote(react, math.min(duration - 1.6, 4)) end)
+        local allowed = react and (GUARANTEED[opts.category] or opts.grey or GetTime() >= self.nextEmoteAt)
+        if allowed then self:ScheduleNextEmote() end
+        if opts.hype then
+            -- big moments get a quick shout first
+            self:Emote(A.exclaim, 1.2)
+            if allowed then
+                C_Timer.After(1.2, function() self:Emote(react, math.min(duration - 1.2, 4)) end)
+            end
+        elseif allowed then
+            self:Emote(react, math.min(duration, 4))
         end
     end
 

@@ -224,7 +224,7 @@ function O:Build()
     tooltip(modelBtn, "Goblin", "Click to cycle through goblin models, or the hand-drawn 2D faces.")
     table.insert(widgets, modelBtn)
 
-    checkbox(p, "Idle emotes", "He dances, sulks, flexes and cries on his own depending on mood.", R, top - 54,
+    checkbox(p, "Idle emotes", "Every minute or two he dances, sulks, flexes or cries on his own: more often when ecstatic or grumpy, less when content.", R, top - 54,
         function() return db().idleEmotes end,
         function(v) db().idleEmotes = v end)
 

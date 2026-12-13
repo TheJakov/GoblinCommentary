@@ -1,6 +1,8 @@
 # Goblin Commentary
 
-## Unreleased
+## v1.0.0-beta4
+
+Changes since beta3:
 
 - New addon-list icon: Grizzik the harbor baron, with tricorn hat and monocle
 

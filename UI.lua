@@ -342,7 +342,8 @@ function UI:Say(msg, opts)
         -- normal lines: no talking animation, the bubble is enough.
         -- a reaction only if it's guaranteed or the emote window is open; either way it uses the window
         local react = pick(REACT[opts.category])
-        local allowed = react and (GUARANTEED[opts.category] or opts.grey or GetTime() >= self.nextEmoteAt)
+        local allowed = react and (opts.forceEmote or GUARANTEED[opts.category] or opts.grey
+            or GetTime() >= self.nextEmoteAt)
         if allowed then self:ScheduleNextEmote() end
         if opts.hype then
             -- big moments get a quick shout first

@@ -16,6 +16,25 @@ A World of Warcraft addon that gives you **Grizzik**, a loot goblin who has opin
 
 Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with your luck, and his animations, mood bar and frame color all follow it.
 
+## See him in action
+
+<p align="center">
+  <img src="docs/media/epic.gif" alt="Grizzik dancing over an epic drop" width="560"><br>
+  <em>An epic drops: mood shoots to Ecstatic, then he dances.</em>
+</p>
+
+<p align="center">
+  <img src="docs/media/legendary.gif" alt="Grizzik celebrating Thunderfury" width="580"><br>
+  <em>A legendary: he plans his retirement. Briefly.</em>
+</p>
+
+<p align="center">
+  <img src="docs/media/repair.gif" alt="Grizzik roasting a repair bill" width="580"><br>
+  <em>A repair bill: he takes it personally.</em>
+</p>
+
+<sub>Recorded in Booty Bay with <code>/goblin demo</code>, so you don't need an actual Thunderfury to see this.</sub>
+
 ---
 
 ## Features
@@ -69,6 +88,7 @@ Grizzik starts in the top-left corner of the screen. Drag the frame wherever you
 | `/goblin mood 0-100` | Set his mood directly |
 | `/goblin stats` | Print lifetime stats to chat |
 | `/goblin test` | Say a random line |
+| `/goblin demo [step]` | Play a short show with real items (grey, drought, repair, gold, epic, legendary). Great for screenshots; stats aren't affected |
 | `/goblin bribe` | Bribe him: mood back to Content (he keeps it if he's already happy) |
 | `/goblin model [id]` | Use a different goblin display ID; no argument restores the default |
 | `/goblin 2d` | Use the 2D faces instead of the 3D model |

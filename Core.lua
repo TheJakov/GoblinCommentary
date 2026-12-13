@@ -95,7 +95,13 @@ end
 
 local function formatMoney(copper)
     if GetCoinTextureString then return GetCoinTextureString(copper) end
-    return string.format("%dg %ds %dc", copper / 10000, (copper / 100) % 100, copper % 100)
+    -- "37g", "1g 5s", "42c": leave out empty parts
+    local g, sv, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
+    local parts = {}
+    if g > 0 then table.insert(parts, g .. "g") end
+    if sv > 0 then table.insert(parts, sv .. "s") end
+    if c > 0 or #parts == 0 then table.insert(parts, c .. "c") end
+    return table.concat(parts, " ")
 end
 
 ----------------------------------------------------------------------
@@ -305,6 +311,98 @@ function GC:Bribe()
     end
 end
 
+----------------------------------------------------------------------
+-- Demo mode: a scripted show with real items, for screenshots and GIFs.
+-- Doesn't touch stats; mood is put back afterwards.
+----------------------------------------------------------------------
+-- Candidate items per quality: item quality can differ per client (Arcanite Reaper is blue
+-- in WoW: Forever), so the demo uses the first candidate that really has the wanted quality.
+local DEMO_ITEMS = {
+    [0] = { 4865, 3300, 4867, 2589 },               -- Ruined Pelt, Rabbit's Foot, Broken Scorpid Leg, (Linen Cloth)
+    [4] = { 17076, 19364, 12640, 18832, 12784 },    -- Bonereaver's Edge, Ashkandi, Lionheart Helm, Brutality Blade, Arcanite Reaper
+    [5] = { 19019, 17182, 22589 },                  -- Thunderfury, Sulfuras, Atiesh
+}
+
+local DEMO = {
+    -- name, mood to show, category, item quality (or nil), extra vars, options
+    { "grey",      12,  "grey",      0 },
+    { "drought",   28,  "drought",   nil, { streak = 30 } },
+    { "repair",    52,  "repair",    nil, { gold = 370000 } },
+    { "gold",      75,  "money_big", nil, { gold = 1234567 }, { hype = true, jackpot = true } },
+    { "epic",      92,  "epic",      4,   nil, { hype = true, jackpot = true } },
+    { "legendary", 100, "legendary", 5,   nil, { hype = true, jackpot = true } },
+}
+local DEMO_GAP = 7
+
+-- Calls fn(link) with the first candidate of the wanted quality (or the last one that loaded)
+local function withItemLink(quality, fn)
+    if not quality then return fn(nil) end
+    local candidates, i, fallback = DEMO_ITEMS[quality], 0, nil
+    local function try()
+        i = i + 1
+        local id = candidates[i]
+        if not id then return fn(fallback) end
+        local item = Item:CreateFromItemID(id)
+        if item:IsItemEmpty() then return try() end
+        local done = false
+        item:ContinueOnItemLoad(function()
+            if done then return end
+            done = true
+            local link = item:GetItemLink()
+            fallback = fallback or link
+            if link and item:GetItemQuality() == quality then fn(link) else try() end
+        end)
+        -- items the client doesn't know never load; move on after a moment
+        C_Timer.After(1.5, function()
+            if not done then done = true; try() end
+        end)
+    end
+    try()
+end
+
+function GC:DemoStep(step)
+    local _, mood, category, quality, extra, opts = unpack(step)
+    withItemLink(quality, function(link)
+        self:AdjustMood(mood - self.db.mood)
+        local vars = {}
+        for k, v in pairs(extra or {}) do vars[k] = v end
+        if vars.gold then vars.gold = formatMoney(vars.gold) end
+        vars.item = link
+        local o = { force = true, forceEmote = true }
+        for k, v in pairs(opts or {}) do o[k] = v end
+        if category == "grey" then o.grey = true end
+        self:Say(category, vars, o)
+    end)
+end
+
+-- /goblin demo          -> the whole show
+-- /goblin demo epic     -> just one step (grey, drought, repair, gold, epic, legendary)
+function GC:Demo(which)
+    local print_ = function(msg) print("|cff33ff99Goblin:|r " .. msg) end
+    if self.db.muted then return print_("I'm muted. /goblin unmute first, then I'll put on a show.") end
+    if self.demoRunning then return print_("One show at a time, friend.") end
+
+    local steps = {}
+    for _, step in ipairs(DEMO) do
+        if not which or which == "" or step[1] == which then table.insert(steps, step) end
+    end
+    if #steps == 0 then
+        local names = {}
+        for _, step in ipairs(DEMO) do table.insert(names, step[1]) end
+        return print_("Demo steps: " .. table.concat(names, ", "))
+    end
+
+    self.demoRunning = true
+    local savedMood = self.db.mood
+    for i, step in ipairs(steps) do
+        C_Timer.After((i - 1) * DEMO_GAP, function() self:DemoStep(step) end)
+    end
+    C_Timer.After(#steps * DEMO_GAP, function()
+        self.demoRunning = false
+        self:AdjustMood(savedMood - self.db.mood)
+    end)
+end
+
 function GC:Test()
     local cats = { "grey", "uncommon", "rare", "epic", "repeat_item", "drought", "money_big" }
     local c = cats[math.random(#cats)]
@@ -476,6 +574,8 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
             s.loots, s.greys, s.epics, formatMoney(s.copper), GC:MoodLabel(), db.mood))
         print_(("Harassment reports filed: %d (%s)  Bribes paid: %d"):format(s.pokes, GC:PokeRank(), s.bribes))
         if s.bestLink then print_("Best ever: " .. s.bestLink) end
+    elseif cmd == "demo" then
+        GC:Demo(rest)
     elseif cmd == "test" then
         GC:Test()
     elseif cmd == "bribe" then
@@ -490,6 +590,6 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
     elseif cmd == "" or cmd == "options" or cmd == "config" or cmd == "settings" then
         GC.Options:Open()
     else
-        print_("/goblin (options) | lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | bribe | resetpos | reset")
+        print_("/goblin (options) | lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | demo [step] | bribe | resetpos | reset")
     end
 end

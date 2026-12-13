@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Goblin Commentary" width="200"></p>
+
 # Goblin Commentary
 
 > *"Time is money, friend. And we're wasting both."*
@@ -32,13 +34,18 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 ### CurseForge
 *Coming soon.*
 
-### Manual
-1. Download or clone this repository.
-2. Put the folder in your AddOns directory and name it **`GoblinCommentary`** (the name must match the `.toc` file):
+### GitHub Releases
+1. Download the latest `GoblinCommentary-<version>.zip` from **[Releases](https://github.com/TheJakov/GoblinCommentary/releases)**. Beta builds are marked *Pre-release*.
+2. Unzip it into your AddOns folder. It already contains the `GoblinCommentary` folder:
    ```
    World of Warcraft/<client>/Interface/AddOns/GoblinCommentary/
    ```
 3. Restart the game and enable **Goblin Commentary** in the AddOns list.
+
+To update, delete the old `GoblinCommentary` folder and unzip the new release. Your settings and stats are kept.
+
+### From source
+Clone the repository into your AddOns folder as **`GoblinCommentary`** (the folder name must match the `.toc` file). Running from source shows the version as `dev`.
 
 ## Usage
 
@@ -99,8 +106,9 @@ GoblinCommentary/
 ├── UI.lua                 # Frame, 3D model, animations, speech bubble, mood bar
 ├── Options.lua            # In-game options panel
 ├── Lines.lua              # Every line Grizzik can say
-├── media/                 # 2D fallback faces (128×128 TGA)
-└── tools/faces.py         # Generator for the 2D faces
+├── media/                 # 2D fallback faces (128×128 TGA) and the addon-list icon (64×64)
+├── docs/logo.png          # Store/README logo (not shipped in the addon)
+└── tools/                 # faces.py (2D faces), logo.svg + icon.svg, render_logo.py
 ```
 
 ## Development

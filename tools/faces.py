@@ -1,7 +1,9 @@
 """Generate Grizzik's mood faces.
 
 SVG -> PNG via headless Chrome -> 128x128 TGA via Pillow.
-Usage: python faces.py <out_dir>   (needs Pillow and Google Chrome)
+Usage: python faces.py <out_dir>                    mood faces as TGA
+       python faces.py --logo <face> <out.png>      512x512 store logo
+(needs Pillow and Google Chrome)
 """
 import os
 import subprocess
@@ -153,7 +155,42 @@ def render(name, tmp, out_dir):
     return img
 
 
+LOGO_BG = (
+    '<defs><radialGradient id="bg" cx="50%" cy="42%" r="65%">'
+    '<stop offset="0%" stop-color="#3b2a12"/><stop offset="100%" stop-color="#120c05"/></radialGradient></defs>'
+    '<rect x="4" y="4" width="248" height="248" rx="36" fill="url(#bg)" stroke="#d9a520" stroke-width="7"/>'
+    '<rect x="13" y="13" width="230" height="230" rx="29" fill="none" stroke="#8a6410" stroke-width="2"/>'
+)
+
+
+def logo_svg(face, size=512):
+    """Face on a framed dark-gold tile, for store pages (CurseForge avatar etc.)."""
+    e, b, m, x, droop = FACES[face]
+    body = (ear(-1, droop) + ear(1, droop) + earring(droop) + head() + eyes(e) + brows(b)
+            + nose() + mouth(m) + extras(x))
+    # scale the face down a touch so the ears clear the frame
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 256 256">'
+            f'{LOGO_BG}<g transform="translate(128 134) scale(0.86) translate(-128 -134)">{body}</g></svg>')
+
+
+def render_logo(face, out_path, size=512):
+    tmp = tempfile.mkdtemp()
+    svg_path = os.path.join(tmp, "logo.svg")
+    with open(svg_path, "w") as fh:
+        fh.write(logo_svg(face, size))
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                    "--default-background-color=00000000", f"--window-size={size},{size}",
+                    f"--screenshot={out_path}", f"file://{svg_path}"],
+                   check=True, capture_output=True)
+    Image.open(out_path).convert("RGBA").crop((0, 0, size, size)).save(out_path)
+
+
 def main():
+    # python faces.py --logo <face> <out.png>
+    if len(sys.argv) > 1 and sys.argv[1] == "--logo":
+        render_logo(sys.argv[2], sys.argv[3])
+        print(sys.argv[3])
+        return
     out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "media")
     os.makedirs(out_dir, exist_ok=True)
     tmp = tempfile.mkdtemp()

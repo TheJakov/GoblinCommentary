@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">
+  <!-- Goblin Commentary logo: Grizzik, baron of the harbor, at sunset. Render with tools/render_logo.py -->
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b3f1d"/><stop offset=".5" stop-color="#4a2a12"/><stop offset="1" stop-color="#2a170a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e8b630"/><stop offset="1" stop-color="#8a5a0b"/>
+    </linearGradient>
+    <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a5a0b"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#8a5a0b"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16263f"/><stop offset=".3" stop-color="#5b3a6e"/>
+      <stop offset=".55" stop-color="#d9644a"/><stop offset=".7" stop-color="#f6b25e"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6f8f"/><stop offset="1" stop-color="#0a2236"/>
+    </linearGradient>
+    <radialGradient id="sunglow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff1b8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc861" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f6b25e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="skin" cx=".4" cy=".3" r=".8">
+      <stop offset="0" stop-color="#a6dd5c"/><stop offset=".55" stop-color="#73b23a"/><stop offset="1" stop-color="#3f7420"/>
+    </radialGradient>
+    <linearGradient id="nose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fca4a"/><stop offset="1" stop-color="#4b8526"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a1262a"/><stop offset="1" stop-color="#4e0f14"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#140d0a"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".7">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
+    </radialGradient>
+    <clipPath id="win"><rect x="18" y="18" width="220" height="220" rx="24"/></clipPath>
+  </defs>
+
+  <!-- carved wooden frame -->
+  <rect x="3" y="3" width="250" height="250" rx="36" fill="url(#wood)" stroke="#1d1006" stroke-width="2"/>
+  <g stroke="#2a170a" stroke-width=".8" opacity=".55" fill="none">
+    <path d="M10,30 Q60,26 120,31 T246,28"/><path d="M8,224 Q70,229 130,224 T248,227"/>
+    <path d="M9,60 Q11,128 9,200"/><path d="M247,56 Q245,128 247,206"/>
+  </g>
+
+  <!-- scene -->
+  <g clip-path="url(#win)">
+    <rect x="18" y="18" width="220" height="220" fill="url(#sky)"/>
+    <!-- stars in the dusk -->
+    <g fill="#fff6d8">
+      <circle cx="40" cy="34" r=".9"/><circle cx="70" cy="26" r=".7"/><circle cx="196" cy="30" r=".9"/>
+      <circle cx="222" cy="44" r=".7"/><circle cx="160" cy="24" r=".6"/><circle cx="96" cy="38" r=".6"/>
+    </g>
+    <!-- sun as a halo behind him -->
+    <circle cx="128" cy="150" r="92" fill="url(#sunglow)"/>
+    <circle cx="128" cy="150" r="46" fill="#ffd36b" opacity=".9"/>
+
+    <!-- sea + sun path -->
+    <rect x="18" y="160" width="220" height="80" fill="url(#sea)"/>
+    <g stroke="#ffd98a" stroke-linecap="round" opacity=".75">
+      <path d="M96,166 H160" stroke-width="2.2"/><path d="M104,174 H152" stroke-width="1.8"/>
+      <path d="M110,182 H146" stroke-width="1.4"/><path d="M116,190 H140" stroke-width="1.1"/>
+    </g>
+    <g stroke="#9cc7d9" stroke-width=".8" opacity=".5" fill="none">
+      <path d="M26,172 q6,-3 12,0 t12,0"/><path d="M196,178 q6,-3 12,0 t12,0"/><path d="M40,196 q6,-3 12,0 t12,0"/>
+    </g>
+
+    <!-- cliff with stilt huts, lanterns lit -->
+    <path d="M18,96 Q34,92 46,104 Q60,118 66,140 Q72,154 84,161 L18,161Z" fill="#2c1b2a"/>
+    <g fill="#3b2530" stroke="#21131d" stroke-width=".8">
+      <rect x="26" y="104" width="14" height="10"/><path d="M24,104 L33,96 L42,104Z"/>
+      <rect x="46" y="124" width="13" height="9"/><path d="M44,124 L52.5,117 L61,124Z"/>
+    </g>
+    <g stroke="#21131d" stroke-width="1"><path d="M29,114 V128 M37,114 V128 M49,133 V150 M56,133 V150"/></g>
+    <g fill="#ffcf5a"><rect x="31" y="107" width="3" height="3"/><rect x="50" y="126" width="3" height="3"/></g>
+    <path d="M40,118 Q47,121 52,121" stroke="#c9a46a" stroke-width=".6" fill="none"/>
+
+    <!-- ship on the horizon -->
+    <g fill="#2c1b2a">
+      <path d="M176,158 L210,158 L205,164 L181,164Z"/>
+      <rect x="192" y="136" width="1.4" height="23"/><rect x="184" y="142" width="1.2" height="17"/>
+      <path d="M193.5,138 L204,149 L193.5,152Z"/><path d="M185.3,144 L192,151 L185.3,154Z"/>
+      <path d="M193,136 L197,137.5 L193,139Z" fill="#a1262a"/>
+    </g>
+
+    <!-- palm leaning in from the right -->
+    <path d="M252,242 Q246,160 228,76" stroke="#2a1a22" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g stroke="#3a2830" stroke-width=".7"><path d="M246,200 h5 M243,170 h5 M238,140 h5 M234,112 h4 M231,92 h4"/></g>
+    <g fill="#1f2a1c">
+      <path d="M228,76 Q208,60 186,66 Q208,66 226,80Z"/>
+      <path d="M228,76 Q220,52 202,44 Q220,58 225,78Z"/>
+      <path d="M228,76 Q242,56 258,54 Q244,64 231,79Z"/>
+      <path d="M228,76 Q250,74 262,90 Q246,80 230,80Z"/>
+      <path d="M228,76 Q212,84 202,102 Q214,88 228,80Z"/>
+    </g>
+    <g fill="#5a3b1e"><circle cx="226" cy="80" r="2.2"/><circle cx="230" cy="81" r="2"/></g>
+
+    <!-- coin piles in the foreground -->
+    <g stroke="#7a4e08" stroke-width=".9" fill="url(#gold)">
+      <ellipse cx="34" cy="232" rx="14" ry="4"/><ellipse cx="34" cy="227" rx="12" ry="3.6"/>
+      <ellipse cx="33" cy="222" rx="10" ry="3.2"/><ellipse cx="35" cy="217.5" rx="8" ry="3"/>
+      <ellipse cx="222" cy="232" rx="14" ry="4"/><ellipse cx="223" cy="227" rx="11" ry="3.4"/>
+      <ellipse cx="222" cy="222.5" rx="8.5" ry="3"/>
+      <ellipse cx="54" cy="234" rx="6" ry="2.2"/><ellipse cx="203" cy="235" rx="6" ry="2.2"/>
+    </g>
+
+    <!-- coat, shoulders -->
+    <path d="M46,240 Q50,212 78,200 Q98,192 112,190 L144,190 Q158,192 178,200 Q206,212 210,240Z"
+          fill="url(#coat)" stroke="#2a0709" stroke-width="2"/>
+    <!-- gold-trimmed lapels -->
+    <path d="M112,190 L128,240 L100,240 Q96,214 104,196Z" fill="#7a171c" stroke="url(#goldH)" stroke-width="2.2"/>
+    <path d="M144,190 L128,240 L156,240 Q160,214 152,196Z" fill="#7a171c" stroke="url(#goldH)" stroke-width="2.2"/>
+    <!-- lace cravat -->
+    <path d="M118,190 Q128,200 138,190 Q140,202 128,214 Q116,202 118,190Z" fill="#f4ecd8" stroke="#b9ab8c" stroke-width=".9"/>
+    <path d="M121,197 Q128,203 135,197 M123,204 Q128,209 133,204" stroke="#b9ab8c" stroke-width=".7" fill="none"/>
+    <circle cx="128" cy="200" r="2.6" fill="#b3122e" stroke="#ffe27a" stroke-width="1"/>
+    <g fill="url(#gold)" stroke="#7a4e08" stroke-width=".6">
+      <circle cx="113" cy="222" r="2.4"/><circle cx="143" cy="222" r="2.4"/>
+      <circle cx="110" cy="233" r="2.4"/><circle cx="146" cy="233" r="2.4"/>
+    </g>
+    <!-- epaulettes -->
+    <g fill="url(#gold)" stroke="#7a4e08" stroke-width=".8">
+      <path d="M62,212 Q76,200 94,200 Q82,212 66,216Z"/><path d="M194,212 Q180,200 162,200 Q174,212 190,216Z"/>
+    </g>
+    <g stroke="#e8b630" stroke-width="1.1"><path d="M66,216 v5 M72,214 v6 M78,212 v6 M190,216 v5 M184,214 v6 M178,212 v6"/></g>
+
+    <!-- ears -->
+    <g stroke="#1f3a0c" stroke-width="3" stroke-linejoin="round">
+      <path d="M92,116 Q62,104 28,88 Q46,124 94,144Z" fill="url(#skin)"/>
+      <path d="M164,116 Q194,104 228,88 Q210,124 162,144Z" fill="url(#skin)"/>
+    </g>
+    <path d="M90,122 Q66,112 42,100 Q58,122 90,136Z" fill="#c9786b" opacity=".45"/>
+    <path d="M166,122 Q190,112 214,100 Q198,122 166,136Z" fill="#c9786b" opacity=".45"/>
+    <!-- earring -->
+    <circle cx="186" cy="132" r="7" fill="none" stroke="url(#gold)" stroke-width="2.6"/>
+    <circle cx="186" cy="139" r="1.6" fill="#ffe27a"/>
+
+    <!-- head -->
+    <path d="M88,118 Q90,80 128,78 Q166,80 168,118 Q172,158 150,180 Q128,194 106,180 Q84,158 88,118Z"
+          fill="url(#skin)" stroke="#1f3a0c" stroke-width="3.2"/>
+    <!-- jaw shading + wrinkles -->
+    <path d="M94,152 Q104,182 128,188 Q152,182 162,152 Q154,176 128,182 Q102,176 94,152Z" fill="#2f5d16" opacity=".35"/>
+    <g stroke="#2f5d16" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8">
+      <path d="M100,140 Q104,146 102,152"/><path d="M156,140 Q152,146 154,152"/>
+      <path d="M118,98 Q128,95 138,98"/>
+    </g>
+
+    <!-- eyes: smug, one behind a monocle -->
+    <g stroke="#1f3a0c" stroke-width="2.2">
+      <ellipse cx="111" cy="124" rx="9.5" ry="8" fill="#ffe36a"/>
+      <ellipse cx="146" cy="123" rx="10" ry="8.6" fill="#ffe36a"/>
+    </g>
+    <circle cx="113" cy="126" r="3.8" fill="#161616"/><circle cx="144" cy="125" r="4" fill="#161616"/>
+    <circle cx="114.4" cy="124.4" r="1.2" fill="#fff"/><circle cx="145.4" cy="123.4" r="1.3" fill="#fff"/>
+    <!-- heavy left lid, smug -->
+    <path d="M100,124 Q111,112 122,124 L122,114 L100,114Z" fill="#7fbd43" stroke="#1f3a0c" stroke-width="2"/>
+    <!-- brows: left low, right arched high -->
+    <path d="M98,111 L122,114" stroke="#1f3a0c" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M134,108 Q146,100 160,106" stroke="#1f3a0c" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <!-- monocle + chain -->
+    <circle cx="146" cy="123" r="13" fill="#bfe3ff" fill-opacity=".18" stroke="url(#gold)" stroke-width="2.4"/>
+    <path d="M152,113 Q156,116 155,119" stroke="#fff" stroke-width="1.2" opacity=".8" fill="none"/>
+    <path d="M158,130 Q170,160 160,192 Q156,204 150,208" stroke="url(#goldH)" stroke-width="1.2" fill="none" stroke-dasharray="2 1.2"/>
+
+    <!-- nose -->
+    <path d="M123,124 Q140,140 151,156 Q144,167 127,162 Q117,155 119,142 Q119,131 123,124Z"
+          fill="url(#nose)" stroke="#1f3a0c" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M126,132 Q134,142 140,152" stroke="#c4ef86" stroke-width="1.4" opacity=".7" fill="none" stroke-linecap="round"/>
+
+    <!-- sly grin with a gold tooth -->
+    <path d="M104,168 Q128,184 158,162 Q132,174 104,168Z" fill="#3b0d0d" stroke="#1f3a0c" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M114,171 L117,176 L120,172Z M124,173 L127,178 L130,173Z" fill="#fff8e0"/>
+    <rect x="134" y="170.5" width="5" height="5" rx="1" fill="url(#gold)" transform="rotate(-14 136 173)"/>
+    <path d="M144,169 L147,173 L150,167Z" fill="#fff8e0"/>
+    <path d="M158,162 Q161,160 162,157" stroke="#1f3a0c" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+    <!-- tricorn hat with feather and coin badge -->
+    <path d="M154,66 Q168,34 210,22 Q206,30 198,36 Q206,36 212,32 Q198,52 176,60 Q184,60 190,58 Q176,72 158,74Z"
+          fill="#c8323a" stroke="#5e1216" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M157,70 Q178,42 208,26" stroke="#f6d0d0" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <g stroke="#8e1c22" stroke-width=".6" fill="none">
+      <path d="M170,50 L178,56 M178,42 L188,47 M188,36 L198,40"/>
+    </g>
+    <path d="M92,84 Q98,48 128,46 Q158,48 164,84Z" fill="url(#hat)" stroke="#0b0705" stroke-width="2"/>
+    <path d="M60,98 Q64,70 96,74 Q110,62 128,62 Q146,62 160,74 Q192,70 196,98 Q166,84 128,88 Q90,84 60,98Z"
+          fill="url(#hat)" stroke="#0b0705" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M62,96 Q92,82 128,86 Q164,82 194,96" stroke="url(#goldH)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M96,74 Q112,62 128,62 Q144,62 160,74" stroke="url(#goldH)" stroke-width="1.6" fill="none"/>
+    <circle cx="128" cy="70" r="9.5" fill="url(#gold)" stroke="#7a4e08" stroke-width="1.4"/>
+    <circle cx="128" cy="70" r="6.8" fill="none" stroke="#7a4e08" stroke-width=".8"/>
+    <text x="128" y="74.6" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="12" fill="#5c3d00">$</text>
+
+    <rect x="18" y="18" width="220" height="220" fill="url(#vignette)"/>
+  </g>
+
+  <!-- gold trim around the window, rivets -->
+  <rect x="16.5" y="16.5" width="223" height="223" rx="25.5" fill="none" stroke="url(#gold)" stroke-width="3.5"/>
+  <rect x="12" y="12" width="232" height="232" rx="30" fill="none" stroke="#8a5a0b" stroke-width="1" opacity=".8"/>
+  <g fill="url(#gold)" stroke="#5c3d00" stroke-width=".7">
+    <circle cx="128" cy="9" r="3"/><circle cx="128" cy="247" r="3"/><circle cx="9" cy="128" r="3"/><circle cx="247" cy="128" r="3"/>
+    <circle cx="22" cy="22" r="2.6"/><circle cx="234" cy="22" r="2.6"/><circle cx="22" cy="234" r="2.6"/><circle cx="234" cy="234" r="2.6"/>
+  </g>
+</svg>

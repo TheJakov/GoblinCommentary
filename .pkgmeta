@@ -8,5 +8,6 @@ manual-changelog:
 # kept in the repo, left out of the downloadable zip
 ignore:
   - tools
+  - docs
   - README.md
   - CHANGELOG.md

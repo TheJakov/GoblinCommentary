@@ -3,7 +3,7 @@
 ## Notes: A loot goblin who has opinions about everything you pick up.
 ## Author: TheJakov
 ## Version: @project-version@
-## IconTexture: Interface\AddOns\GoblinCommentary\media\face_ecstatic
+## IconTexture: Interface\AddOns\GoblinCommentary\media\icon
 ## Category: Inventory
 ## SavedVariables: GoblinCommentaryDB
 

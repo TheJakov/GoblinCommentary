@@ -107,8 +107,8 @@ GoblinCommentary/
 ├── Options.lua            # In-game options panel
 ├── Lines.lua              # Every line Grizzik can say
 ├── media/                 # 2D fallback faces (128×128 TGA) and the addon-list icon (64×64)
-├── docs/logo.png          # Store/README logo (not shipped in the addon)
-└── tools/                 # faces.py (2D faces), logo.svg + icon.svg, render_logo.py
+├── docs/                  # logo.png and cover.png for store pages (not shipped in the addon)
+└── tools/                 # faces.py (2D faces), logo/icon/cover SVGs, render_logo.py
 ```
 
 ## Development

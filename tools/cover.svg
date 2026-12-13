@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="220" viewBox="0 0 1920 220">
+  <!-- Goblin Commentary profile cover (1920x220): the harbor at sunset. Built from logo.svg pieces.
+       Render: python tools/render_logo.py out.png 1920x220 tools/cover.svg -->
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b3f1d"/><stop offset=".5" stop-color="#4a2a12"/><stop offset="1" stop-color="#2a170a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e8b630"/><stop offset="1" stop-color="#8a5a0b"/>
+    </linearGradient>
+    <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a5a0b"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#8a5a0b"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16263f"/><stop offset=".3" stop-color="#5b3a6e"/>
+      <stop offset=".55" stop-color="#d9644a"/><stop offset=".7" stop-color="#f6b25e"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6f8f"/><stop offset="1" stop-color="#0a2236"/>
+    </linearGradient>
+    <radialGradient id="sunglow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff1b8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc861" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f6b25e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="skin" cx=".4" cy=".3" r=".8">
+      <stop offset="0" stop-color="#a6dd5c"/><stop offset=".55" stop-color="#73b23a"/><stop offset="1" stop-color="#3f7420"/>
+    </radialGradient>
+    <linearGradient id="nose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fca4a"/><stop offset="1" stop-color="#4b8526"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a1262a"/><stop offset="1" stop-color="#4e0f14"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#140d0a"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".45" r=".7">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
+    </radialGradient>
+  
+    <linearGradient id="skyW" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16263f"/><stop offset=".35" stop-color="#5b3a6e"/>
+      <stop offset=".62" stop-color="#d9644a"/><stop offset=".72" stop-color="#f6b25e"/>
+    </linearGradient>
+    <linearGradient id="seaW" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6f8f"/><stop offset="1" stop-color="#0a2236"/>
+    </linearGradient>
+    <radialGradient id="glowW" cx="1180" cy="158" r="420" gradientUnits="userSpaceOnUse" gradientTransform="translate(1180 158) scale(1 .45) translate(-1180 -158)">
+      <stop offset="0" stop-color="#fff1b8" stop-opacity=".9"/><stop offset=".4" stop-color="#ffc861" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#f6b25e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd977" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf5a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edgeL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edgeR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="220" fill="url(#skyW)"/>
+  <circle cx="140" cy="18" r="1.4" fill="#fff6d8" opacity=".85"/><circle cx="310" cy="30" r="1" fill="#fff6d8" opacity=".85"/><circle cx="470" cy="14" r="1.2" fill="#fff6d8" opacity=".85"/><circle cx="640" cy="26" r="1" fill="#fff6d8" opacity=".85"/><circle cx="820" cy="12" r="1.3" fill="#fff6d8" opacity=".85"/><circle cx="980" cy="30" r="1" fill="#fff6d8" opacity=".85"/><circle cx="1110" cy="16" r="1.1" fill="#fff6d8" opacity=".85"/><circle cx="1340" cy="22" r="1" fill="#fff6d8" opacity=".85"/><circle cx="1480" cy="12" r="1.3" fill="#fff6d8" opacity=".85"/><circle cx="1640" cy="28" r="1" fill="#fff6d8" opacity=".85"/><circle cx="1790" cy="16" r="1.2" fill="#fff6d8" opacity=".85"/><circle cx="1880" cy="34" r="1" fill="#fff6d8" opacity=".85"/><circle cx="560" cy="44" r="0.8" fill="#fff6d8" opacity=".85"/><circle cx="1020" cy="48" r="0.8" fill="#fff6d8" opacity=".85"/><circle cx="1260" cy="44" r="0.9" fill="#fff6d8" opacity=".85"/>
+  <rect width="1920" height="220" fill="url(#glowW)"/>
+  <circle cx="1180" cy="158" r="58" fill="#ffd36b" opacity=".92"/>
+
+  <!-- distant jungle hills -->
+  <path d="M0,150 Q80,128 170,138 Q260,120 360,136 Q470,118 560,140 Q660,126 760,142 Q860,132 960,146 L1100,150
+           Q1260,142 1400,148 Q1520,128 1640,140 Q1760,124 1920,136 L1920,162 L0,162Z" fill="#3a2440" opacity=".85"/>
+
+  <!-- sea -->
+  <rect y="158" width="1920" height="62" fill="url(#seaW)"/>
+  <g stroke="#ffd98a" stroke-linecap="round" opacity=".75">
+    <path d="M1100,164 H1260" stroke-width="3"/><path d="M1120,174 H1240" stroke-width="2.4"/>
+    <path d="M1140,184 H1220" stroke-width="2"/><path d="M1155,194 H1205" stroke-width="1.6"/><path d="M1168,204 H1192" stroke-width="1.2"/>
+  </g>
+  <g stroke="#9cc7d9" stroke-width="1.2" opacity=".45" fill="none">
+    <path d="M520,178 q10,-5 20,0 t20,0"/><path d="M900,196 q10,-5 20,0 t20,0"/><path d="M1360,186 q10,-5 20,0 t20,0"/>
+    <path d="M700,206 q10,-5 20,0 t20,0"/><path d="M1020,174 q10,-5 20,0 t20,0"/>
+  </g>
+
+  <!-- cliff town on the left, kept dark and calm behind the profile photo -->
+  <path d="M0,30 Q60,26 110,46 Q170,70 210,92 Q260,110 300,128 Q350,146 420,160 L0,160Z" fill="#2c1b2a"/>
+  <path d="M150,54 Q190,40 230,62" stroke="#c9a46a" stroke-width="1" fill="none" opacity=".6"/>
+  <path d="M262,92 Q296,84 330,104" stroke="#c9a46a" stroke-width="1" fill="none" opacity=".6"/>
+  <path d="M122,64 V94 M140,64 V94" stroke="#21131d" stroke-width="2.5"/><rect x="118" y="46" width="26" height="18" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><path d="M115,46 L131.0,34 L147,46Z" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><path d="M236,80 V110 M254,80 V110" stroke="#21131d" stroke-width="2.5"/><rect x="232" y="62" width="26" height="18" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><path d="M229,62 L245.0,50 L261,62Z" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><rect x="237" y="67" width="6" height="6" fill="#ffcf5a"/><circle cx="240" cy="70" r="16" fill="url(#lamp)"/><path d="M334,120 V150 M350,120 V150" stroke="#21131d" stroke-width="2.5"/><rect x="330" y="104" width="24" height="16" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><path d="M327,104 L342.0,92 L357,104Z" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><rect x="335" y="109" width="6" height="6" fill="#ffcf5a"/><circle cx="338" cy="112" r="16" fill="url(#lamp)"/><path d="M200,111 V141 M214,111 V141" stroke="#21131d" stroke-width="2.5"/><rect x="196" y="96" width="22" height="15" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><path d="M193,96 L207.0,84 L221,96Z" fill="#3b2530" stroke="#21131d" stroke-width="1.5"/><rect x="201" y="101" width="6" height="6" fill="#ffcf5a"/><circle cx="204" cy="104" r="16" fill="url(#lamp)"/>
+  <!-- pier with lanterns -->
+  <rect x="380" y="158" width="250" height="6" fill="#3b2530"/>
+  <path d="M396,164 V190 M450,164 V190 M504,164 V190 M558,164 V190 M612,164 V190" stroke="#2c1b2a" stroke-width="4"/>
+  <path d="M450,158 V140 M558,158 V140" stroke="#2c1b2a" stroke-width="2.5"/>
+  <circle cx="450" cy="138" r="24" fill="url(#lamp)"/><circle cx="450" cy="138" r="3.4" fill="#ffe08a"/><circle cx="558" cy="138" r="24" fill="url(#lamp)"/><circle cx="558" cy="138" r="3.4" fill="#ffe08a"/><circle cx="244" cy="70" r="24" fill="url(#lamp)"/><circle cx="244" cy="70" r="3.4" fill="#ffe08a"/><circle cx="340" cy="110" r="24" fill="url(#lamp)"/><circle cx="340" cy="110" r="3.4" fill="#ffe08a"/>
+
+  <!-- ships -->
+  <g transform="translate(820 152) scale(1.0)" fill="#2c1b2a"><path d="M-50,0 L60,0 L48,14 L-40,14Z"/><path d="M-58,-4 L-46,0 L-50,4Z"/><rect x="-2" y="-70" width="3" height="70"/><rect x="-30" y="-52" width="2.5" height="52"/><rect x="28" y="-48" width="2.5" height="48"/><path d="M1,-64 Q26,-44 1,-22Z" fill="#2c1b2a"/><path d="M-27,-46 Q-8,-32 -27,-16Z" fill="#2c1b2a"/><path d="M30,-42 Q48,-30 30,-14Z" fill="#2c1b2a"/><path d="M0,-70 L12,-66 L0,-62Z" fill="#a1262a"/></g>
+  <g transform="translate(1470 152) scale(0.55)" fill="#2c1b2a"><path d="M-50,0 L60,0 L48,14 L-40,14Z"/><path d="M-58,-4 L-46,0 L-50,4Z"/><rect x="-2" y="-70" width="3" height="70"/><rect x="-30" y="-52" width="2.5" height="52"/><rect x="28" y="-48" width="2.5" height="48"/><path d="M1,-64 Q26,-44 1,-22Z" fill="#2c1b2a"/><path d="M-27,-46 Q-8,-32 -27,-16Z" fill="#2c1b2a"/><path d="M30,-42 Q48,-30 30,-14Z" fill="#2c1b2a"/><path d="M0,-70 L12,-66 L0,-62Z" fill="#a1262a"/></g>
+  <g transform="translate(980 154) scale(0.35)" fill="#2c1b2a"><path d="M-50,0 L60,0 L48,14 L-40,14Z"/><path d="M-58,-4 L-46,0 L-50,4Z"/><rect x="-2" y="-70" width="3" height="70"/><rect x="-30" y="-52" width="2.5" height="52"/><rect x="28" y="-48" width="2.5" height="48"/><path d="M1,-64 Q26,-44 1,-22Z" fill="#2c1b2a"/><path d="M-27,-46 Q-8,-32 -27,-16Z" fill="#2c1b2a"/><path d="M30,-42 Q48,-30 30,-14Z" fill="#2c1b2a"/><path d="M0,-70 L12,-66 L0,-62Z" fill="#a1262a"/></g>
+
+  <!-- palms on the right -->
+  <path d="M1900,222 Q1894,144.0 1856,66" stroke="#2a1a22" stroke-width="8.049999999999999" fill="none" stroke-linecap="round"/><path d="M1856,66 Q1820.35,53.35000000000001 1784.7,72.9 Q1820.35,69.45 1856,70.6Z" fill="#1f2a1c"/><path d="M1856,66 Q1833.0,33.80000000000001 1810.0,33.800000000000004 Q1833.0,49.900000000000006 1856,70.6Z" fill="#1f2a1c"/><path d="M1856,66 Q1861.75,26.900000000000002 1867.5,20.0 Q1861.75,43.0 1856,70.6Z" fill="#1f2a1c"/><path d="M1856,66 Q1883.6,37.25 1911.2,40.7 Q1883.6,53.35 1856,70.6Z" fill="#1f2a1c"/><path d="M1856,66 Q1892.8,56.80000000000001 1929.6,79.8 Q1892.8,72.9 1856,70.6Z" fill="#1f2a1c"/><path d="M1856,66 Q1838.75,67.15 1821.5,100.5 Q1838.75,83.25 1856,70.6Z" fill="#1f2a1c"/><path d="M1856,66 Q1875.55,67.15 1895.1,100.5 Q1875.55,83.25 1856,70.6Z" fill="#1f2a1c"/><circle cx="1853" cy="71" r="3.9099999999999997" fill="#5a3b1e"/><circle cx="1860" cy="72" r="3.4499999999999997" fill="#5a3b1e"/>
+  <path d="M1760,222 Q1754,163.0 1790,104" stroke="#2a1a22" stroke-width="5.95" fill="none" stroke-linecap="round"/><path d="M1790,104 Q1763.65,94.64999999999999 1737.3,109.1 Q1763.65,106.55 1790,107.4Z" fill="#1f2a1c"/><path d="M1790,104 Q1773.0,80.19999999999999 1756.0,80.2 Q1773.0,92.1 1790,107.4Z" fill="#1f2a1c"/><path d="M1790,104 Q1794.25,75.1 1798.5,70.0 Q1794.25,87.0 1790,107.4Z" fill="#1f2a1c"/><path d="M1790,104 Q1810.4,82.75 1830.8,85.3 Q1810.4,94.65 1790,107.4Z" fill="#1f2a1c"/><path d="M1790,104 Q1817.2,97.19999999999999 1844.4,114.2 Q1817.2,109.1 1790,107.4Z" fill="#1f2a1c"/><path d="M1790,104 Q1777.25,104.85 1764.5,129.5 Q1777.25,116.75 1790,107.4Z" fill="#1f2a1c"/><path d="M1790,104 Q1804.45,104.85 1818.9,129.5 Q1804.45,116.75 1790,107.4Z" fill="#1f2a1c"/><circle cx="1787" cy="109" r="2.8899999999999997" fill="#5a3b1e"/><circle cx="1794" cy="110" r="2.55" fill="#5a3b1e"/>
+
+  <!-- Grizzik, baron of the harbor -->
+  <g transform="translate(1620 14) scale(.86) translate(-128 0)">
+    <!-- coin piles in the foreground -->
+    <g stroke="#7a4e08" stroke-width=".9" fill="url(#gold)">
+      <ellipse cx="34" cy="232" rx="14" ry="4"/><ellipse cx="34" cy="227" rx="12" ry="3.6"/>
+      <ellipse cx="33" cy="222" rx="10" ry="3.2"/><ellipse cx="35" cy="217.5" rx="8" ry="3"/>
+      <ellipse cx="222" cy="232" rx="14" ry="4"/><ellipse cx="223" cy="227" rx="11" ry="3.4"/>
+      <ellipse cx="222" cy="222.5" rx="8.5" ry="3"/>
+      <ellipse cx="54" cy="234" rx="6" ry="2.2"/><ellipse cx="203" cy="235" rx="6" ry="2.2"/>
+    </g>
+
+    <!-- coat, shoulders -->
+    <path d="M46,240 Q50,212 78,200 Q98,192 112,190 L144,190 Q158,192 178,200 Q206,212 210,240Z"
+          fill="url(#coat)" stroke="#2a0709" stroke-width="2"/>
+    <!-- gold-trimmed lapels -->
+    <path d="M112,190 L128,240 L100,240 Q96,214 104,196Z" fill="#7a171c" stroke="url(#goldH)" stroke-width="2.2"/>
+    <path d="M144,190 L128,240 L156,240 Q160,214 152,196Z" fill="#7a171c" stroke="url(#goldH)" stroke-width="2.2"/>
+    <!-- lace cravat -->
+    <path d="M118,190 Q128,200 138,190 Q140,202 128,214 Q116,202 118,190Z" fill="#f4ecd8" stroke="#b9ab8c" stroke-width=".9"/>
+    <path d="M121,197 Q128,203 135,197 M123,204 Q128,209 133,204" stroke="#b9ab8c" stroke-width=".7" fill="none"/>
+    <circle cx="128" cy="200" r="2.6" fill="#b3122e" stroke="#ffe27a" stroke-width="1"/>
+    <g fill="url(#gold)" stroke="#7a4e08" stroke-width=".6">
+      <circle cx="113" cy="222" r="2.4"/><circle cx="143" cy="222" r="2.4"/>
+      <circle cx="110" cy="233" r="2.4"/><circle cx="146" cy="233" r="2.4"/>
+    </g>
+    <!-- epaulettes -->
+    <g fill="url(#gold)" stroke="#7a4e08" stroke-width=".8">
+      <path d="M62,212 Q76,200 94,200 Q82,212 66,216Z"/><path d="M194,212 Q180,200 162,200 Q174,212 190,216Z"/>
+    </g>
+    <g stroke="#e8b630" stroke-width="1.1"><path d="M66,216 v5 M72,214 v6 M78,212 v6 M190,216 v5 M184,214 v6 M178,212 v6"/></g>
+
+    <!-- ears -->
+    <g stroke="#1f3a0c" stroke-width="3" stroke-linejoin="round">
+      <path d="M92,116 Q62,104 28,88 Q46,124 94,144Z" fill="url(#skin)"/>
+      <path d="M164,116 Q194,104 228,88 Q210,124 162,144Z" fill="url(#skin)"/>
+    </g>
+    <path d="M90,122 Q66,112 42,100 Q58,122 90,136Z" fill="#c9786b" opacity=".45"/>
+    <path d="M166,122 Q190,112 214,100 Q198,122 166,136Z" fill="#c9786b" opacity=".45"/>
+    <!-- earring -->
+    <circle cx="186" cy="132" r="7" fill="none" stroke="url(#gold)" stroke-width="2.6"/>
+    <circle cx="186" cy="139" r="1.6" fill="#ffe27a"/>
+
+    <!-- head -->
+    <path d="M88,118 Q90,80 128,78 Q166,80 168,118 Q172,158 150,180 Q128,194 106,180 Q84,158 88,118Z"
+          fill="url(#skin)" stroke="#1f3a0c" stroke-width="3.2"/>
+    <!-- jaw shading + wrinkles -->
+    <path d="M94,152 Q104,182 128,188 Q152,182 162,152 Q154,176 128,182 Q102,176 94,152Z" fill="#2f5d16" opacity=".35"/>
+    <g stroke="#2f5d16" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8">
+      <path d="M100,140 Q104,146 102,152"/><path d="M156,140 Q152,146 154,152"/>
+      <path d="M118,98 Q128,95 138,98"/>
+    </g>
+
+    <!-- eyes: smug, one behind a monocle -->
+    <g stroke="#1f3a0c" stroke-width="2.2">
+      <ellipse cx="111" cy="124" rx="9.5" ry="8" fill="#ffe36a"/>
+      <ellipse cx="146" cy="123" rx="10" ry="8.6" fill="#ffe36a"/>
+    </g>
+    <circle cx="113" cy="126" r="3.8" fill="#161616"/><circle cx="144" cy="125" r="4" fill="#161616"/>
+    <circle cx="114.4" cy="124.4" r="1.2" fill="#fff"/><circle cx="145.4" cy="123.4" r="1.3" fill="#fff"/>
+    <!-- heavy left lid, smug -->
+    <path d="M100,124 Q111,112 122,124 L122,114 L100,114Z" fill="#7fbd43" stroke="#1f3a0c" stroke-width="2"/>
+    <!-- brows: left low, right arched high -->
+    <path d="M98,111 L122,114" stroke="#1f3a0c" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M134,108 Q146,100 160,106" stroke="#1f3a0c" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <!-- monocle + chain -->
+    <circle cx="146" cy="123" r="13" fill="#bfe3ff" fill-opacity=".18" stroke="url(#gold)" stroke-width="2.4"/>
+    <path d="M152,113 Q156,116 155,119" stroke="#fff" stroke-width="1.2" opacity=".8" fill="none"/>
+    <path d="M158,130 Q170,160 160,192 Q156,204 150,208" stroke="url(#goldH)" stroke-width="1.2" fill="none" stroke-dasharray="2 1.2"/>
+
+    <!-- nose -->
+    <path d="M123,124 Q140,140 151,156 Q144,167 127,162 Q117,155 119,142 Q119,131 123,124Z"
+          fill="url(#nose)" stroke="#1f3a0c" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M126,132 Q134,142 140,152" stroke="#c4ef86" stroke-width="1.4" opacity=".7" fill="none" stroke-linecap="round"/>
+
+    <!-- sly grin with a gold tooth -->
+    <path d="M104,168 Q128,184 158,162 Q132,174 104,168Z" fill="#3b0d0d" stroke="#1f3a0c" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M114,171 L117,176 L120,172Z M124,173 L127,178 L130,173Z" fill="#fff8e0"/>
+    <rect x="134" y="170.5" width="5" height="5" rx="1" fill="url(#gold)" transform="rotate(-14 136 173)"/>
+    <path d="M144,169 L147,173 L150,167Z" fill="#fff8e0"/>
+    <path d="M158,162 Q161,160 162,157" stroke="#1f3a0c" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+    <!-- tricorn hat with feather and coin badge -->
+    <path d="M154,66 Q168,34 210,22 Q206,30 198,36 Q206,36 212,32 Q198,52 176,60 Q184,60 190,58 Q176,72 158,74Z"
+          fill="#c8323a" stroke="#5e1216" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M157,70 Q178,42 208,26" stroke="#f6d0d0" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <g stroke="#8e1c22" stroke-width=".6" fill="none">
+      <path d="M170,50 L178,56 M178,42 L188,47 M188,36 L198,40"/>
+    </g>
+    <path d="M92,84 Q98,48 128,46 Q158,48 164,84Z" fill="url(#hat)" stroke="#0b0705" stroke-width="2"/>
+    <path d="M60,98 Q64,70 96,74 Q110,62 128,62 Q146,62 160,74 Q192,70 196,98 Q166,84 128,88 Q90,84 60,98Z"
+          fill="url(#hat)" stroke="#0b0705" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M62,96 Q92,82 128,86 Q164,82 194,96" stroke="url(#goldH)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M96,74 Q112,62 128,62 Q144,62 160,74" stroke="url(#goldH)" stroke-width="1.6" fill="none"/>
+    <circle cx="128" cy="70" r="9.5" fill="url(#gold)" stroke="#7a4e08" stroke-width="1.4"/>
+    <circle cx="128" cy="70" r="6.8" fill="none" stroke="#7a4e08" stroke-width=".8"/>
+    <text x="128" y="74.6" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="12" fill="#5c3d00">$</text>
+
+  </g>
+
+  <rect width="520" height="220" fill="url(#edgeL)"/>
+  <rect x="1680" width="240" height="220" fill="url(#edgeR)"/>
+</svg>

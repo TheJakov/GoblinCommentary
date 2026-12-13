@@ -5,7 +5,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TheJakov/GoblinCommentary" alt="License: MIT"></a>
   <a href="https://github.com/TheJakov/GoblinCommentary/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/TheJakov/GoblinCommentary/release.yml?event=push&label=release%20build" alt="Release build"></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/WoW%3A%20Forever-1.60.1-e8b630?logo=battledotnet&logoColor=white" alt="WoW: Forever 1.60.1"></a>
-  <a href="https://buymeacoffee.com/jakov"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+  <a href="https://buymeacoffee.com/jakov"><img src="https://img.shields.io/badge/Buy%20Grizzik%20a%20beer-%F0%9F%8D%BA-ffdd00?logo=buymeacoffee&logoColor=black" alt="Buy Grizzik a beer"></a>
 </p>
 
 # Goblin Commentary
@@ -177,7 +177,7 @@ Releases are built by the [BigWigsMods packager](https://github.com/BigWigsMods/
 
 ## Support
 
-If Grizzik made you laugh, you can [buy me a coffee ☕](https://buymeacoffee.com/jakov). He'd want you to know it's going straight into his retirement fund.
+If Grizzik made you laugh, [buy him a beer 🍺](https://buymeacoffee.com/jakov). He'll pretend it's for his retirement fund.
 
 Bug reports, ideas and new lines are just as welcome: open an [issue](https://github.com/TheJakov/GoblinCommentary/issues).
 

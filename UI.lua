@@ -35,7 +35,7 @@ local REACT = {
     vendor = { A.point, A.question }, idle = { A.question, A.flex, A.point },
     welcome = { A.wave, A.bow }, bags_full = { A.shout, A.beg }, repair = { A.rude, A.cry },
     repair_big = { A.cry, A.beg }, catchup = { A.laugh, A.question }, catchup_good = { A.cheer, A.dance },
-    catchup_money = { A.cheer, A.talk },
+    catchup_money = { A.cheer, A.talk }, bribe = { A.cheer, A.laugh }, bribe_happy = { A.laugh, A.flex },
 }
 
 local function pick(t) return t and t[math.random(#t)] end

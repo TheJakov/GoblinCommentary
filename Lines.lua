@@ -303,6 +303,26 @@ GC.Lines = {
         "{gold} came in while I kept my mouth shut. Silence is golden, friend. Literally.",
     },
 
+    bribe = {
+        "Is that... a bribe? I'm offended. Leave it on the counter.",
+        "Fine. I'm happy now. Don't tell anyone how cheap I am.",
+        "Ahh, the sweet jingle of emotional manipulation. It works. Every time.",
+        "A bribe! Now THAT'S how you talk to a goblin.",
+        "Money can't buy happiness. But it can rent it. I'm feeling better already.",
+        "Who says you can't buy friends? I'm for sale, and I'm cheap!",
+        "I was sulking, but this is a very convincing argument. Very shiny.",
+        "Okay, okay, I forgive you. For now. Inflation's a thing, remember that.",
+        "This changes everything. Well, my mood. Mostly my mood.",
+    },
+
+    bribe_happy = {
+        "I'm already in a good mood. But I'll take the money anyway.",
+        "A bribe? I was happy already! ...Keep 'em coming though.",
+        "You don't have to pay me to be happy. But please continue.",
+        "Already smiling, friend. That's a tip now. Thanks for the tip.",
+        "Overpaying a happy goblin? You'd make a terrible merchant. I love it.",
+    },
+
     poke_milestone = {
         "That's {count} pokes. I'm officially filing a complaint. Status: {rank}.",
         "{count} pokes! Do you poke the bank teller too? Rank: {rank}.",

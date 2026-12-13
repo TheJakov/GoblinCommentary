@@ -263,11 +263,18 @@ function O:Build()
         local s = db().stats
         self:SetText(("Loots seen: |cffffffff%d|r    Greys suffered: |cff9d9d9d%d|r    Epics+: |cffa335ee%d|r\n" ..
             "Coin looted: %s    Mood: %s (%d)\n" ..
-            "Harassment reports filed: |cffff8040%d|r  |cff808080(%s)|r\nBest drop ever: %s"):format(
+            "Harassment reports filed: |cffff8040%d|r  |cff808080(%s)|r    Bribes paid: |cffffd100%d|r\n" ..
+            "Best drop ever: %s"):format(
             s.loots, s.greys, s.epics, GC.FormatMoney(s.copper), GC:MoodLabel(), db().mood,
-            s.pokes, GC:PokeRank(), s.bestLink or "|cff808080nothing yet|r"))
+            s.pokes, GC:PokeRank(), s.bribes, s.bestLink or "|cff808080nothing yet|r"))
     end
     table.insert(widgets, stats)
+
+    local bribe = button(p, "Bribe Grizzik", 130, function() GC:Bribe(); O:Refresh() end)
+    bribe:SetPoint("TOPLEFT", R, statsTop + 2)
+    tooltip(bribe, "Bribe Grizzik",
+        "Puts his mood back to Content. No real gold changes hands and nothing else is reset. " ..
+        "If he's already happy, he takes it anyway.")
 
     local resetStats = button(p, "Reset stats", 120, function()
         confirm("Reset Grizzik's lifetime stats?", function() GC:ResetStats(); O:Refresh() end)

@@ -23,7 +23,7 @@ local defaults = {
     camDist = 2.9,
     nudge = { 0, 0 },
     bubbleTime = 1,         -- multiplier on how long the bubble stays up
-    stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil, pokes = 0 },
+    stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil, pokes = 0, bribes = 0 },
 }
 
 -- Per-session state (not saved)
@@ -293,6 +293,18 @@ function GC:Poke(canTalk)
     end
 end
 
+-- Bribe: back to Content if he's down; if he's already happy he just pockets it
+function GC:Bribe()
+    local st = self.db.stats
+    st.bribes = st.bribes + 1
+    if self.db.mood >= 65 then
+        self:Say("bribe_happy", nil, { force = true })
+    else
+        self:AdjustMood(50 - self.db.mood)
+        self:Say("bribe", nil, { force = true })
+    end
+end
+
 function GC:Test()
     local cats = { "grey", "uncommon", "rare", "epic", "repeat_item", "drought", "money_big" }
     local c = cats[math.random(#cats)]
@@ -462,10 +474,12 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
         local s = db.stats
         print_(("Loots: %d  Greys: %d  Epics+: %d  Coin: %s  Mood: %s (%d)"):format(
             s.loots, s.greys, s.epics, formatMoney(s.copper), GC:MoodLabel(), db.mood))
-        print_(("Harassment reports filed: %d (%s)"):format(s.pokes, GC:PokeRank()))
+        print_(("Harassment reports filed: %d (%s)  Bribes paid: %d"):format(s.pokes, GC:PokeRank(), s.bribes))
         if s.bestLink then print_("Best ever: " .. s.bestLink) end
     elseif cmd == "test" then
         GC:Test()
+    elseif cmd == "bribe" then
+        GC:Bribe()
     elseif cmd == "resetpos" then
         db.point = nil
         GC.UI:ResetPosition()
@@ -476,6 +490,6 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
     elseif cmd == "" or cmd == "options" or cmd == "config" or cmd == "settings" then
         GC.Options:Open()
     else
-        print_("/goblin (options) | lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | resetpos | reset")
+        print_("/goblin (options) | lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | bribe | resetpos | reset")
     end
 end

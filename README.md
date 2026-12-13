@@ -54,6 +54,7 @@ Grizzik starts in the top-left corner of the screen. Drag the frame wherever you
 | `/goblin mood 0-100` | Set his mood directly |
 | `/goblin stats` | Print lifetime stats to chat |
 | `/goblin test` | Say a random line |
+| `/goblin bribe` | Bribe him: mood back to Content (he keeps it if he's already happy) |
 | `/goblin model [id]` | Use a different goblin display ID; no argument restores the default |
 | `/goblin 2d` | Use the 2D faces instead of the 3D model |
 | `/goblin zoom 0.5-5` | Camera distance (`1` = face close-up, higher = more body) |
@@ -68,7 +69,7 @@ Everything is configurable in game under **Esc → Options → AddOns → Goblin
 
 - **Behaviour**: show/hide, lock, mute, quiet in combat, quiet in dungeons and raids, chattiness, comments on deaths and level-ups, vendor tips and repair bills, idle remarks, loot sound, bubble duration
 - **Appearance**: goblin model (Krazek, Booty Bay Bruiser, Gadgetzan Bruiser or 2D faces), idle emotes, scale, camera distance, model offset
-- **Stats**: lifetime stats, with buttons to reset stats, restore default settings or reset everything
+- **Stats**: lifetime stats, a **Bribe Grizzik** button that puts his mood back to Content, and buttons to reset stats, restore default settings or reset everything
 
 ### How chatty is he?
 

@@ -1,5 +1,11 @@
 # Goblin Commentary
 
+## v1.0.0-beta3
+
+Changes since beta2:
+
+- **Bribe Grizzik**: a button in the options panel (and `/goblin bribe`) that puts his mood back to Content. If he's already happy he pockets it anyway. Bribes paid are tracked in the stats.
+
 ## v1.0.0-beta2
 
 Changes since beta1:

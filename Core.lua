@@ -13,6 +13,9 @@ local defaults = {
     vendorTips = true,
     idleChatter = true,
     sound = true,           -- loot-toast sound on big moments
+    quietCombat = true,     -- hold comments during combat, catch up afterwards
+    quietInstance = false,  -- hold comments in dungeons, raids, arenas and battlegrounds
+    welcomed = false,       -- first-run message shown
     -- appearance
     idleEmotes = true,
     use2D = false,
@@ -20,11 +23,14 @@ local defaults = {
     camDist = 2.9,
     nudge = { 0, 0 },
     bubbleTime = 1,         -- multiplier on how long the bubble stays up
-    stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil },
+    stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil, pokes = 0 },
 }
 
 -- Per-session state (not saved)
 local session = { counts = {}, dry = 0, lastCommentAt = 0, lastLine = {} }
+
+-- What happened while he was keeping quiet, for the catch-up line
+local held = { loots = 0, greys = 0, copper = 0, bestQuality = -1, best = nil }
 
 local QUALITY_MOOD   = { [0] = -3, [1] = -1, [2] = 4, [3] = 12, [4] = 30, [5] = 50, [6] = 50, [7] = 10 }
 local CHANCE         = { [1] = 0, [2] = 0.35, [3] = 1 }
@@ -109,8 +115,32 @@ function GC:AdjustMood(delta)
     if self.UI then self.UI:UpdateMood() end
 end
 
+function GC:IsQuiet()
+    local db = self.db
+    if db.quietCombat and (InCombatLockdown() or UnitAffectingCombat("player")) then return true end
+    if db.quietInstance then
+        local inside, kind = IsInInstance()
+        if inside and kind ~= "none" then return true end
+    end
+    return false
+end
+
+-- Called when combat ends or he leaves an instance: one line summing up what he held back
+function GC:CatchUp()
+    if self:IsQuiet() or (held.loots == 0 and held.copper == 0) then return end
+    local vars = {
+        count = held.loots, greys = held.greys, gold = formatMoney(held.copper),
+        item = held.best or "nothing worth mentioning",
+    }
+    local category = held.bestQuality >= 3 and "catchup_good" or "catchup"
+    if held.loots == 0 then category = "catchup_money" end
+    held.loots, held.greys, held.copper, held.bestQuality, held.best = 0, 0, 0, -1, nil
+    self:Say(category, vars, { hype = category == "catchup_good" })
+end
+
 function GC:Say(category, vars, opts)
     if self.db.muted then return end
+    if self:IsQuiet() and not (opts and opts.force) then return end
     local pool = self.Lines[category]
     if not pool or #pool == 0 then return end
 
@@ -153,6 +183,13 @@ function GC:React(link, quality, itemID, qty)
     self:AdjustMood(QUALITY_MOOD[quality] or 0)
 
     if quality >= 2 then session.dry = 0 else session.dry = session.dry + 1 end
+
+    if self:IsQuiet() then
+        held.loots = held.loots + qty
+        if quality == 0 then held.greys = held.greys + qty end
+        if quality > held.bestQuality then held.bestQuality, held.best = quality, link end
+        return
+    end
 
     -- did this pickup cross a "you've looted N of these" milestone?
     local count = 0
@@ -203,6 +240,10 @@ end
 function GC:OnMoney(copper)
     if copper <= 0 then return end
     self.db.stats.copper = self.db.stats.copper + copper
+    if self:IsQuiet() then
+        held.copper = held.copper + copper
+        return
+    end
     local vars = { gold = formatMoney(copper) }
     if copper >= 1000000 then          -- 100g+
         self:AdjustMood(10)
@@ -220,6 +261,37 @@ end
 ----------------------------------------------------------------------
 GC.defaults = defaults
 GC.FormatMoney = formatMoney
+
+-- Pokes: every click counts, he only answers when he isn't already talking
+local POKE_MARKS = { [10] = true, [25] = true, [50] = true, [100] = true, [250] = true, [500] = true, [1000] = true }
+local POKE_RANKS = {
+    { 1000, "Legally a stalker" },
+    { 500, "Banned from Booty Bay" },
+    { 250, "Restraining order pending" },
+    { 100, "HR has been notified" },
+    { 50, "Serial poker" },
+    { 10, "Mildly annoying" },
+    { 1, "Curious" },
+    { 0, "Model client" },
+}
+
+function GC:PokeRank()
+    local n = self.db.stats.pokes
+    for _, r in ipairs(POKE_RANKS) do
+        if n >= r[1] then return r[2] end
+    end
+end
+
+function GC:Poke(canTalk)
+    local st = self.db.stats
+    st.pokes = st.pokes + 1
+    self:AdjustMood(-1) -- nobody likes being poked
+    if POKE_MARKS[st.pokes] then
+        self:Say("poke_milestone", { count = st.pokes, rank = self:PokeRank() })
+    elseif canTalk then
+        self:Say("poke")
+    end
+end
 
 function GC:Test()
     local cats = { "grey", "uncommon", "rare", "epic", "repeat_item", "drought", "money_big" }
@@ -267,8 +339,12 @@ f:RegisterEvent("CHAT_MSG_MONEY")
 f:RegisterEvent("PLAYER_DEAD")
 f:RegisterEvent("PLAYER_LEVEL_UP")
 f:RegisterEvent("MERCHANT_SHOW")
+f:RegisterEvent("UI_ERROR_MESSAGE")
+f:RegisterEvent("PLAYER_REGEN_ENABLED")
+f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+f:RegisterEvent("PLAYER_ENTERING_WORLD")
 
-f:SetScript("OnEvent", function(_, event, arg1)
+f:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "ADDON_LOADED" and arg1 == ADDON then
         GoblinCommentaryDB = GoblinCommentaryDB or {}
         copyDefaults(defaults, GoblinCommentaryDB)
@@ -276,7 +352,15 @@ f:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "PLAYER_LOGIN" then
         GC.UI:Init()
         GC.Options:Init()
-        C_Timer.After(3, function() GC:Say("greeting") end)
+        C_Timer.After(3, function()
+            if GC.db.welcomed then
+                GC:Say("greeting")
+            else
+                GC.db.welcomed = true
+                GC:Say("welcome", nil, { force = true })
+                print("|cff33ff99Goblin Commentary:|r Grizzik is here. Type |cffffff00/goblin|r for options, drag him to move him.")
+            end
+        end)
         -- mood slowly drifts back to neutral
         C_Timer.NewTicker(60, function()
             local m = GC.db.mood
@@ -304,11 +388,30 @@ f:SetScript("OnEvent", function(_, event, arg1)
         GC:AdjustMood(15)
         if GC.db.reactDeathLevel then GC:Say("levelup", { level = arg1 }, { hype = true }) end
     elseif event == "MERCHANT_SHOW" then
-        -- don't nag on every vendor visit
-        if GC.db.vendorTips and GetTime() - (session.lastVendor or 0) > 300 and math.random() < 0.6 then
+        if not GC.db.vendorTips then return end
+        -- a repair bill beats a generic tip
+        local cost = CanMerchantRepair and CanMerchantRepair() and GetRepairAllCost and GetRepairAllCost() or 0
+        if cost > 0 and GetTime() - (session.lastRepair or 0) > 60 then
+            session.lastRepair = GetTime()
+            GC:AdjustMood(cost >= 200000 and -6 or -2)
+            GC:Say(cost >= 200000 and "repair_big" or "repair", { gold = formatMoney(cost) })
+        elseif GetTime() - (session.lastVendor or 0) > 300 and math.random() < 0.6 then
+            -- don't nag on every vendor visit
             session.lastVendor = GetTime()
             GC:Say("vendor")
         end
+    elseif event == "UI_ERROR_MESSAGE" then
+        -- modern clients pass (errorType, message); older ones just (message)
+        local msg = type(arg2) == "string" and arg2 or arg1
+        if (msg == ERR_INV_FULL or msg == ERR_LOOT_GONE_INV_FULL) and GetTime() - (session.lastBagsFull or 0) > 30 then
+            session.lastBagsFull = GetTime()
+            GC:AdjustMood(-2)
+            GC:Say("bags_full")
+        end
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        C_Timer.After(1.5, function() GC:CatchUp() end)
+    elseif event == "ZONE_CHANGED_NEW_AREA" or event == "PLAYER_ENTERING_WORLD" then
+        C_Timer.After(3, function() GC:CatchUp() end)
     end
 end)
 
@@ -359,6 +462,7 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
         local s = db.stats
         print_(("Loots: %d  Greys: %d  Epics+: %d  Coin: %s  Mood: %s (%d)"):format(
             s.loots, s.greys, s.epics, formatMoney(s.copper), GC:MoodLabel(), db.mood))
+        print_(("Harassment reports filed: %d (%s)"):format(s.pokes, GC:PokeRank()))
         if s.bestLink then print_("Best ever: " .. s.bestLink) end
     elseif cmd == "test" then
         GC:Test()

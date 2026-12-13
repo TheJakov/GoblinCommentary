@@ -10,7 +10,8 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 
 ## Features
 
-- **Live loot commentary**: a speech bubble reacts to every item and coin you loot, with 150+ lines across every quality tier.
+- **Live loot commentary**: a speech bubble reacts to every item and coin you loot, with 230+ lines across every quality tier.
+- **Knows when to shut up**: quiet during combat (and optionally in dungeons and raids), then one catch-up line summing up what you looted.
 - **Mood system**: good loot cheers him up, junk and deaths drag him down, and he drifts back to neutral over time.
   `Despairing → Grumpy → Content → Giddy → Ecstatic`
 - **Animated 3D goblin**: uses the game's own goblin models. He talks, then reacts: he dances on epics, applauds blues, makes rude gestures at greys and cries through droughts. Left alone, he emotes on his own according to his mood.
@@ -19,9 +20,11 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
   - **Repeats**: 10, 20, 40, 80… of the same item in one session (*"40x Linen Cloth. Are we opening a Linen Cloth store?"*)
   - **Dry streaks**: 15, 30, 50… loots without a green
   - **Big paydays**: 100g+ in one loot, plus mockery for anything under a silver
+  - **Repair bills**: your actual repair cost, roasted
+  - **Full bags**: pure goblin panic when loot gets left behind
   - **Deaths, level-ups and vendor visits**
   - **Idle remarks**: the odd unprompted aside when things are quiet
-- **Lifetime stats**: total loots, greys suffered, epics found and your best drop ever (hover over the frame).
+- **Lifetime stats**: total loots, greys suffered, epics found and your best drop ever (hover over the frame). Every poke is counted as a "harassment report", from *Model client* up to *Legally a stalker*, and poke milestones get their own lines.
 - **Fallback art**: if the 3D model can't load, he switches to hand-made 2D mood faces.
 
 ## Installation
@@ -63,7 +66,7 @@ Grizzik starts in the top-left corner of the screen. Drag the frame wherever you
 
 Everything is configurable in game under **Esc → Options → AddOns → Goblin Commentary**, or with `/goblin`. Changes apply instantly.
 
-- **Behaviour**: show/hide, lock, mute, chattiness, comments on deaths and level-ups, vendor tips, idle remarks, loot sound, bubble duration
+- **Behaviour**: show/hide, lock, mute, quiet in combat, quiet in dungeons and raids, chattiness, comments on deaths and level-ups, vendor tips and repair bills, idle remarks, loot sound, bubble duration
 - **Appearance**: goblin model (Krazek, Booty Bay Bruiser, Gadgetzan Bruiser or 2D faces), idle emotes, scale, camera distance, model offset
 - **Stats**: lifetime stats, with buttons to reset stats, restore default settings or reset everything
 

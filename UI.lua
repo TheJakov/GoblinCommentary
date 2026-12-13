@@ -33,6 +33,9 @@ local REACT = {
     greeting = { A.wave, A.bow }, poke = { A.rude, A.shout, A.chicken },
     death = { A.cry, A.beg, A.rude }, levelup = { A.cheer, A.dance, A.applaud },
     vendor = { A.point, A.question }, idle = { A.question, A.flex, A.point },
+    welcome = { A.wave, A.bow }, bags_full = { A.shout, A.beg }, repair = { A.rude, A.cry },
+    repair_big = { A.cry, A.beg }, catchup = { A.laugh, A.question }, catchup_good = { A.cheer, A.dance },
+    catchup_money = { A.cheer, A.talk },
 }
 
 local function pick(t) return t and t[math.random(#t)] end
@@ -68,16 +71,20 @@ function UI:Init()
     f:SetMovable(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", function(s) if not GC.db.locked then s:StartMoving() end end)
+    f:SetScript("OnDragStart", function(s)
+        self.dragged = true
+        if not GC.db.locked then s:StartMoving() end
+    end)
     f:SetScript("OnDragStop", function(s)
         s:StopMovingOrSizing()
         local p, _, rp, x, y = s:GetPoint()
         GC.db.point = { p, rp, x, y }
     end)
     f:SetScript("OnMouseUp", function(_, button)
-        if button == "LeftButton" and not (self.bubble:IsShown() and self.bubble:GetAlpha() > 0.5) then
-            GC:Say("poke")
-        end
+        if button ~= "LeftButton" then return end
+        -- a drag also ends in a mouse-up; don't count moving him as a poke
+        if self.dragged then self.dragged = false; return end
+        GC:Poke(not (self.bubble:IsShown() and self.bubble:GetAlpha() > 0.5))
     end)
     f:SetScript("OnEnter", function(s)
         local st = GC.db.stats
@@ -87,6 +94,8 @@ function UI:Init()
         GameTooltip:AddDoubleLine("Loots seen", st.loots, 1, 1, 1, 1, 1, 1)
         GameTooltip:AddDoubleLine("Greys suffered", st.greys, 1, 1, 1, 0.6, 0.6, 0.6)
         GameTooltip:AddDoubleLine("Epics+", st.epics, 1, 1, 1, 0.64, 0.21, 0.93)
+        GameTooltip:AddDoubleLine("Harassment reports filed", st.pokes, 1, 1, 1, 1, 0.5, 0.3)
+        GameTooltip:AddDoubleLine(" ", GC:PokeRank(), 1, 1, 1, 0.6, 0.6, 0.6)
         if st.bestLink then GameTooltip:AddLine("Best: " .. st.bestLink) end
         GameTooltip:AddLine("Click to poke. Drag to move. /goblin for options.", 0.5, 0.5, 0.5)
         GameTooltip:Show()
@@ -169,7 +178,8 @@ function UI:Init()
 
     -- every so often he emotes by himself, depending on mood
     C_Timer.NewTicker(14, function()
-        if GC.db.idleEmotes and self.use3D and not self.busy and f:IsVisible() and math.random() < 0.6 then
+        if GC.db.idleEmotes and self.use3D and not self.busy and f:IsVisible() and not GC:IsQuiet()
+            and math.random() < 0.6 then
             self:Emote(pick(IDLE[GC:MoodLabel():lower()]))
         end
     end)

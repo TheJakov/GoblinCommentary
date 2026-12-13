@@ -43,6 +43,14 @@ GC.Lines = {
         "Ah, {item}. The bread and butter of a sad, sad economy.",
         "{item}. Somebody's crafting something with that. Not us. Somebody.",
         "{item}. Common, like your sense of fashion.",
+        "{item}. Mediocre. Like your aim.",
+        "{item}. It's not nothing. It's barely something, but it's not nothing.",
+        "{item}. Into the pile. The 'maybe someday' pile.",
+        "{item}. I've had sandwiches with more value. And better stats.",
+        "{item}. Ten of those and you might afford a cheap haircut.",
+        "Ah, {item}. The beige of loot.",
+        "{item}. Somebody worked hard to make that. Nobody worked hard to want it.",
+        "{item}. Cheap, plentiful, boring. Like gnome engineering.",
     },
 
     uncommon = {
@@ -153,6 +161,16 @@ GC.Lines = {
         "{gold}? I've found more than that in the couch.",
         "{gold}. That's not money, that's a tip. A bad tip.",
         "{gold}. I'll add it to the 'someday' fund.",
+        "{gold}? Was that a donation? From a beggar?",
+        "{gold}. I've seen bigger tips from a dwarf. A cheap dwarf.",
+        "{gold}. Don't tell anyone. It's embarrassing for both of us.",
+        "{gold}. We'll be rich in about a thousand years.",
+        "{gold}. Even the kobolds are laughing.",
+        "{gold}. I'd frame it, but the frame costs more.",
+        "{gold}. That's the kind of money you lose in the couch on purpose.",
+        "{gold}? Who carries that little? Who LIVES like that?",
+        "{gold}. Copper's still money, friend. Sad money, but money.",
+        "{gold}. Put it toward your repair bill. All 0.01% of it.",
     },
 
     money = {
@@ -162,6 +180,15 @@ GC.Lines = {
         "{gold}! Every copper counts, friend. I count every one. Twice.",
         "{gold}. Hear that jingle? That's the sound of freedom.",
         "{gold}! Hand it over. For safekeeping. Trust me.",
+        "{gold}! Smell that? That's the smell of compound interest.",
+        "{gold}. Not a fortune, but fortunes start somewhere. Usually in other people's pockets.",
+        "{gold}! I'm gonna count it. Then count it again. Then bite it.",
+        "Ka-ching! {gold}! Music to my ears!",
+        "{gold}. Every coin is a tiny vote for my retirement.",
+        "{gold}! Ooh, it's still warm!",
+        "{gold}. A goblin never says no to coin. Or yes. A goblin just takes it.",
+        "{gold}! Keep 'em coming! I've got bills! And a vault! And a second vault!",
+        "{gold}. Coin in the pocket beats loot in the bag, friend.",
     },
 
     money_big = {
@@ -212,6 +239,79 @@ GC.Lines = {
         "There's gold out there with your name on it. Well, my name. But you carry it.",
     },
 
+    welcome = {
+        "Well, well, well. A new client! Name's Grizzik. I'll be handling your loot. And your money. Mostly your money.",
+        "Grizzik's the name, profit's the game. Stick with me and I'll make you... well, I'll make ME rich. You'll watch.",
+    },
+
+    bags_full = {
+        "WE'RE LEAVING LOOT ON THE GROUND?! Sell something! Sell YOURSELF!",
+        "Bags full?! Throw out the hearthstone! We'll walk!",
+        "NO! Leaving loot behind is a crime against goblinkind!",
+        "Bags full. I'm having palpitations. Make room. Now.",
+        "There's money on the ground and nowhere to put it. This is my nightmare.",
+        "Full bags? Ever heard of a vendor? A bank? A bigger bag? A second goblin?",
+        "Inventory full. Somewhere a goblin accountant just fainted.",
+        "You're telling me we can't carry it?! I'll carry it! In my teeth!",
+    },
+
+    repair = {
+        "{gold} to fix your gear. Maybe stop getting hit in it.",
+        "{gold} for repairs. That smith just bought his kids shoes with YOUR money.",
+        "{gold}. Armor's supposed to protect YOU, not the blacksmith's retirement fund.",
+        "Repair bill: {gold}. I've seen cheaper funerals.",
+        "{gold} to unbreak your stuff. Here's a tip: dodge.",
+        "{gold}. That's not a repair bill, that's a lifestyle tax.",
+        "{gold}! For THAT? You could've bought new junk for less!",
+        "Oh, {gold} to fix it. Fun fact: you can't get hit if you're not there.",
+        "{gold} in repairs. Your armor's more patches than metal at this point.",
+        "{gold}. Every time you take a hit, I hear a coin drop. Somewhere sad.",
+        "{gold}. Tell the smith I want a loyalty card.",
+        "Repairs: {gold}. I'm putting 'stop face-tanking' in your performance review.",
+        "{gold}. Did you get your armor fixed or bronzed?",
+        "{gold} for repairs. In my day, we just bled and kept the money.",
+        "{gold}. Pay it, but make eye contact so he knows we're disappointed.",
+    },
+
+    repair_big = {
+        "{gold}?! For REPAIRS?! What did you fight, a mountain?!",
+        "{gold}. I need to lie down. In a cheaper armor set.",
+        "{gold}. The blacksmith's buying a yacht. With OUR money. Our YACHT money.",
+        "{gold}! I could buy a small goblin for that! A cheap one, but still!",
+        "{gold} in repairs. Did you wear the armor or did the armor wear you?",
+        "{gold}! Somebody call the Steamwheedle Cartel, we're being robbed! Legally!",
+        "{gold}. You know what's free? Not dying. Try it sometime.",
+        "{gold}... I'm not crying. Okay, I'm crying. Pay the man.",
+        "{gold}!!! That's it, from now on you fight naked. Nobody repairs skin.",
+    },
+
+    catchup = {
+        "Okay, I held my tongue. {count} loots, {greys} of 'em grey. Best was {item}. You're welcome for the silence.",
+        "Phew, quiet time's over! {count} loots while I zipped it. Highlight: {item}. Low-light: everything else.",
+        "Recap: {count} drops, {greys} junk, {gold} in coin. Best thing: {item}. I've seen worse. Rarely.",
+        "You know how hard it is for me to stay quiet? {count} loots! Best was {item}. Now I can breathe.",
+    },
+
+    catchup_good = {
+        "I was being polite, but I'm SCREAMING inside! {item}! While I was quiet! Unbelievable!",
+        "Quiet time's over and I've gotta say it: {item}!!! Plus {count} more loots! We're rolling in it!",
+        "{count} loots and one of 'em was {item}! I bit my tongue so hard I'm bleeding gold!",
+    },
+
+    catchup_money = {
+        "While I was quiet, you made {gold}. I counted. Twice.",
+        "{gold} came in while I kept my mouth shut. Silence is golden, friend. Literally.",
+    },
+
+    poke_milestone = {
+        "That's {count} pokes. I'm officially filing a complaint. Status: {rank}.",
+        "{count} pokes! Do you poke the bank teller too? Rank: {rank}.",
+        "Poke number {count}. I've started billing you. You owe me a fortune.",
+        "{count} pokes. My lawyer says this counts as assault. My lawyer is also me.",
+        "{count}! I'm putting your name on the wall. The bad wall. You're '{rank}' now.",
+        "Congratulations, {count} pokes! You've unlocked: my eternal resentment.",
+    },
+
     poke = {
         "Quit poking me. I'm counting.",
         "Hey! Hands off the merchandise.",
@@ -222,5 +322,9 @@ GC.Lines = {
         "Do I look like a target dummy to you?",
         "Ow! You break it, you buy it. And I'm VERY expensive.",
         "Don't touch the goblin. Says so in the contract.",
+        "I'm keeping count, you know. It's in your file.",
+        "Poke me one more time and I'm doubling my commission.",
+        "Every poke costs a copper. You're bankrupting yourself.",
+        "What? WHAT? I'm busy being rich.",
     },
 }

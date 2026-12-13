@@ -165,26 +165,33 @@ function O:Build()
         function() return db().muted end,
         function(v) db().muted = v end)
 
+    checkbox(p, "Quiet in combat", "Hold comments and emotes during combat. He sums up what you looted once the fight is over.", L, top - 106,
+        function() return db().quietCombat end,
+        function(v) db().quietCombat = v end)
+    checkbox(p, "Quiet in dungeons and raids", "Same, for dungeons, raids, arenas and battlegrounds. He catches up when you leave.", L, top - 132,
+        function() return db().quietInstance end,
+        function(v) db().quietInstance = v end)
+
     slider(p, "Chattiness", "How often he comments on everyday loot. Rare+ items, milestones, droughts, deaths and level-ups always get a line.",
-        L, top - 116, 1, 3, 1, function(v) return CHATTY_LABEL[v] or "" end,
+        L, top - 168, 1, 3, 1, function(v) return CHATTY_LABEL[v] or "" end,
         function() return db().chatty end,
         function(v) db().chatty = v end)
 
-    checkbox(p, "Deaths and level-ups", "Comment when you die or gain a level.", L, top - 164,
+    checkbox(p, "Deaths and level-ups", "Comment when you die or gain a level.", L, top - 216,
         function() return db().reactDeathLevel end,
         function(v) db().reactDeathLevel = v end)
-    checkbox(p, "Vendor tips", "Money advice when you open a vendor (at most every 5 minutes).", L, top - 190,
+    checkbox(p, "Vendor tips and repair bills", "Roasts your repair bill at vendors that repair, otherwise the odd money tip (at most every 5 minutes).", L, top - 242,
         function() return db().vendorTips end,
         function(v) db().vendorTips = v end)
-    checkbox(p, "Idle remarks", "The odd unprompted comment when things are quiet. Never in combat.", L, top - 216,
+    checkbox(p, "Idle remarks", "The odd unprompted comment when things are quiet. Never in combat.", L, top - 268,
         function() return db().idleChatter end,
         function(v) db().idleChatter = v end)
-    checkbox(p, "Sound on big loot", "Play the loot-toast sound on epics, big gold and level-ups.", L, top - 242,
+    checkbox(p, "Sound on big loot", "Play the loot-toast sound on epics, big gold and level-ups.", L, top - 294,
         function() return db().sound end,
         function(v) db().sound = v end)
 
     slider(p, "Bubble duration", "How long his speech bubble stays on screen.",
-        L, top - 278, 0.5, 2, 0.1, "%.1fx",
+        L, top - 330, 0.5, 2, 0.1, "%.1fx",
         function() return db().bubbleTime end,
         function(v) db().bubbleTime = v end)
 
@@ -245,7 +252,7 @@ function O:Build()
     ------------------------------------------------------------------
     -- Bottom: stats + resets
     ------------------------------------------------------------------
-    local statsTop = top - 330
+    local statsTop = top - 385
     header(p, "Lifetime stats", L, statsTop)
     local stats = p:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     stats:SetPoint("TOPLEFT", L, statsTop - 28)
@@ -254,16 +261,17 @@ function O:Build()
     function stats:Refresh()
         local s = db().stats
         self:SetText(("Loots seen: |cffffffff%d|r    Greys suffered: |cff9d9d9d%d|r    Epics+: |cffa335ee%d|r\n" ..
-            "Coin looted: %s    Mood: %s (%d)\nBest drop ever: %s"):format(
+            "Coin looted: %s    Mood: %s (%d)\n" ..
+            "Harassment reports filed: |cffff8040%d|r  |cff808080(%s)|r\nBest drop ever: %s"):format(
             s.loots, s.greys, s.epics, GC.FormatMoney(s.copper), GC:MoodLabel(), db().mood,
-            s.bestLink or "|cff808080nothing yet|r"))
+            s.pokes, GC:PokeRank(), s.bestLink or "|cff808080nothing yet|r"))
     end
     table.insert(widgets, stats)
 
     local resetStats = button(p, "Reset stats", 120, function()
         confirm("Reset Grizzik's lifetime stats?", function() GC:ResetStats(); O:Refresh() end)
     end)
-    resetStats:SetPoint("TOPLEFT", L, statsTop - 96)
+    resetStats:SetPoint("TOPLEFT", L, statsTop - 114)
     local resetSettings = button(p, "Default settings", 120, function()
         confirm("Restore all Goblin Commentary settings to defaults?\n(Stats and position are kept.)",
             function() GC:ResetSettings(); O:Refresh() end)

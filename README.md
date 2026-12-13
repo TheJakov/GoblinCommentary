@@ -101,7 +101,7 @@ Rare or better items, milestones, dry streaks, deaths and level-ups always get a
 | Client | Status |
 |---|---|
 | World of Warcraft: Forever (1.60.1, Interface 16001) | ✅ Tested |
-| Retail, MoP Classic, Classic Era | ⚠️ Listed in the `.toc` but not yet verified |
+| Retail, MoP Classic, Classic Era | ❌ Not supported yet (untested; may work with "Load out of date AddOns") |
 
 Loot and money are detected by parsing the localized chat strings (`LOOT_ITEM_SELF`, `GOLD_AMOUNT`, …), so detection should work in any client language. **The commentary itself is English only.**
 

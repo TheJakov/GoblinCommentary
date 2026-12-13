@@ -1,7 +1,11 @@
 # Goblin Commentary
 
-## Unreleased
+## v1.0.0-beta5
 
+Changes since beta4:
+
+- First build published to **CurseForge**
+- Officially supports **World of Warcraft: Forever** only; other clients removed from the `.toc` until tested
 - New top poke ranks: *Banned from the Auction House* (250) and *Booty Bay's Most Wanted* (1000)
 
 ## v1.0.0-beta4

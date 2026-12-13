@@ -1,8 +1,10 @@
 ## Interface: 16001, 120001, 110207, 50500, 11508
 ## Title: Goblin Commentary
 ## Notes: A loot goblin who has opinions about everything you pick up.
-## Author: you
-## Version: 0.1.0
+## Author: TheJakov
+## Version: @project-version@
+## IconTexture: Interface\AddOns\GoblinCommentary\media\face_ecstatic
+## Category: Inventory
 ## SavedVariables: GoblinCommentaryDB
 
 Lines.lua

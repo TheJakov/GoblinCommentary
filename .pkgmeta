@@ -1,0 +1,12 @@
+# BigWigsMods packager config: https://github.com/BigWigsMods/packager
+package-as: GoblinCommentary
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# kept in the repo, left out of the downloadable zip
+ignore:
+  - tools
+  - README.md
+  - CHANGELOG.md

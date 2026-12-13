@@ -137,6 +137,18 @@ python3 -m venv .venv && .venv/bin/pip install pillow
 .venv/bin/python tools/faces.py media
 ```
 
+### Releasing
+Releases are built by the [BigWigsMods packager](https://github.com/BigWigsMods/packager) in GitHub Actions ([`release.yml`](.github/workflows/release.yml), configured by [`.pkgmeta`](.pkgmeta)):
+
+1. Add the release notes to [`CHANGELOG.md`](CHANGELOG.md).
+2. Tag and push:
+   ```sh
+   git tag v1.0.0 && git push --tags
+   ```
+3. The workflow builds `GoblinCommentary-v1.0.0.zip`, stamps the version into the `.toc`, attaches the zip to a GitHub release and uploads it to every site with a secret set: `CF_API_KEY` (CurseForge), `WAGO_API_TOKEN` (Wago) or `WOWI_API_TOKEN` (WoWInterface).
+
+`tools/`, the README and the changelog stay out of the zip.
+
 ## Roadmap
 
 - [ ] CurseForge / Wago release with an automated packager

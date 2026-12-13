@@ -43,7 +43,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 *Coming soon.*
 
 ### GitHub Releases
-1. Download the latest `GoblinCommentary-<version>.zip` from **[Releases](https://github.com/TheJakov/GoblinCommentary/releases)**. Beta builds are marked *Pre-release*.
+1. Download the latest `GoblinCommentary-<version>-forever.zip` from **[Releases](https://github.com/TheJakov/GoblinCommentary/releases)**. Beta builds are marked *Pre-release*.
 2. Unzip it into your AddOns folder. It already contains the `GoblinCommentary` folder:
    ```
    World of Warcraft/<client>/Interface/AddOns/GoblinCommentary/
@@ -162,7 +162,7 @@ Releases are built by the [BigWigsMods packager](https://github.com/BigWigsMods/
    ```sh
    git tag v1.0.0 && git push --tags
    ```
-3. The workflow builds `GoblinCommentary-v1.0.0.zip`, stamps the version into the `.toc`, attaches the zip to a GitHub release and uploads it to every site with a secret set: `CF_API_KEY` (CurseForge), `WAGO_API_TOKEN` (Wago) or `WOWI_API_TOKEN` (WoWInterface).
+3. The workflow builds `GoblinCommentary-v1.0.0-forever.zip`, stamps the version into the `.toc`, attaches the zip to a GitHub release and uploads it to every site with a secret set: `CF_API_KEY` (CurseForge), `WAGO_API_TOKEN` (Wago) or `WOWI_API_TOKEN` (WoWInterface).
 
 `tools/`, the README and the changelog stay out of the zip.
 

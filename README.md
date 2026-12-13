@@ -160,6 +160,6 @@ Releases are built by the [BigWigsMods packager](https://github.com/BigWigsMods/
 
 ## License
 
-All rights reserved. A license will be chosen before the public release.
+[MIT](LICENSE) © TheJakov
 
 *World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This project is not affiliated with or endorsed by Blizzard.*

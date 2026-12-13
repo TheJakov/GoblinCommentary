@@ -1,0 +1,322 @@
+local ADDON, GC = ...
+_G.GoblinCommentary = GC
+
+local defaults = {
+    chatty = 2,        -- 1 = only big moments, 2 = normal, 3 = comments on everything
+    locked = false,
+    muted = false,
+    hidden = false,
+    mood = 50,
+    point = nil,
+    stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil },
+}
+
+-- Per-session state (not saved)
+local session = { counts = {}, dry = 0, lastCommentAt = 0, lastLine = {} }
+
+local QUALITY_MOOD   = { [0] = -3, [1] = -1, [2] = 4, [3] = 12, [4] = 30, [5] = 50, [6] = 50, [7] = 10 }
+local CHANCE         = { [1] = 0, [2] = 0.35, [3] = 1 }
+local COOLDOWN       = { [1] = 0, [2] = 12, [3] = 3 }
+local REPEAT_MARKS   = { [10] = true, [20] = true, [40] = true, [80] = true, [100] = true, [200] = true, [500] = true }
+local DROUGHT_MARKS  = { [15] = true, [30] = true, [50] = true, [75] = true, [100] = true }
+
+local function copyDefaults(src, dst)
+    for k, v in pairs(src) do
+        if type(v) == "table" then
+            if type(dst[k]) ~= "table" then dst[k] = {} end
+            copyDefaults(v, dst[k])
+        elseif dst[k] == nil then
+            dst[k] = v
+        end
+    end
+end
+
+----------------------------------------------------------------------
+-- Turn Blizzard's localized format strings into Lua patterns
+----------------------------------------------------------------------
+local function toPattern(fmt)
+    if not fmt then return nil end
+    local p = fmt:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0")
+    -- after escaping, "%1$s" reads "%1%$s"
+    p = p:gsub("%%%d%%%$s", "(.+)"):gsub("%%%d%%%$d", "(%%d+)")
+    p = p:gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
+    return "^" .. p .. "$"
+end
+
+-- multiple-count variants first so "x5" isn't swallowed by the single version
+local LOOT_PATTERNS = {}
+for _, name in ipairs({
+    "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_PUSHED_SELF_MULTIPLE", "LOOT_ITEM_CREATED_SELF_MULTIPLE",
+    "LOOT_ITEM_SELF", "LOOT_ITEM_PUSHED_SELF", "LOOT_ITEM_CREATED_SELF",
+}) do
+    local pat = toPattern(_G[name])
+    if pat then table.insert(LOOT_PATTERNS, pat) end
+end
+
+local MONEY_PATTERNS = {
+    { toPattern(GOLD_AMOUNT) and toPattern(GOLD_AMOUNT):sub(2, -2) or "(%d+) Gold", 10000 },
+    { toPattern(SILVER_AMOUNT) and toPattern(SILVER_AMOUNT):sub(2, -2) or "(%d+) Silver", 100 },
+    { toPattern(COPPER_AMOUNT) and toPattern(COPPER_AMOUNT):sub(2, -2) or "(%d+) Copper", 1 },
+}
+
+local function parseLoot(msg)
+    for _, pat in ipairs(LOOT_PATTERNS) do
+        local link, qty = msg:match(pat)
+        if link and link:find("|H") then return link, tonumber(qty) or 1 end
+    end
+end
+
+local function parseMoney(msg)
+    local total = 0
+    for _, mp in ipairs(MONEY_PATTERNS) do
+        local n = msg:match(mp[1])
+        if n then total = total + tonumber(n) * mp[2] end
+    end
+    return total
+end
+
+local function formatMoney(copper)
+    if GetCoinTextureString then return GetCoinTextureString(copper) end
+    return string.format("%dg %ds %dc", copper / 10000, (copper / 100) % 100, copper % 100)
+end
+
+----------------------------------------------------------------------
+-- Talking
+----------------------------------------------------------------------
+function GC:MoodLabel()
+    local m = self.db.mood
+    if m >= 85 then return "Ecstatic"
+    elseif m >= 65 then return "Giddy"
+    elseif m >= 40 then return "Content"
+    elseif m >= 20 then return "Grumpy"
+    else return "Despairing" end
+end
+
+function GC:AdjustMood(delta)
+    self.db.mood = math.max(0, math.min(100, self.db.mood + delta))
+    if self.UI then self.UI:UpdateMood() end
+end
+
+function GC:Say(category, vars, opts)
+    if self.db.muted then return end
+    local pool = self.Lines[category]
+    if not pool or #pool == 0 then return end
+
+    local idx
+    repeat idx = math.random(#pool) until #pool == 1 or idx ~= session.lastLine[category]
+    session.lastLine[category] = idx
+
+    vars = vars or {}
+    vars.name = vars.name or UnitName("player")
+    vars.mood = vars.mood or self:MoodLabel()
+    local text = pool[idx]:gsub("{(%w+)}", function(key)
+        return vars[key] ~= nil and tostring(vars[key]) or "{" .. key .. "}"
+    end)
+
+    session.lastCommentAt = GetTime()
+    opts = opts or {}
+    opts.category = category
+    if self.UI then self.UI:Say(text, opts) end
+end
+
+-- Should we comment on something unremarkable?
+function GC:WantsChatter()
+    local lvl = self.db.chatty
+    if GetTime() - session.lastCommentAt < COOLDOWN[lvl] then return false end
+    return math.random() < CHANCE[lvl]
+end
+
+----------------------------------------------------------------------
+-- Reactions
+----------------------------------------------------------------------
+function GC:React(link, quality, itemID, qty)
+    local db, stats = self.db, self.db.stats
+    stats.loots = stats.loots + 1
+    if quality == 0 then stats.greys = stats.greys + 1 end
+    if quality >= 4 then stats.epics = stats.epics + 1 end
+    if quality > stats.bestQuality then
+        stats.bestQuality, stats.bestLink = quality, link
+    end
+
+    self:AdjustMood(QUALITY_MOOD[quality] or 0)
+
+    if quality >= 2 then session.dry = 0 else session.dry = session.dry + 1 end
+
+    -- did this pickup cross a "you've looted N of these" milestone?
+    local count = 0
+    if itemID then
+        local prev = session.counts[itemID] or 0
+        local now = prev + qty
+        session.counts[itemID] = now
+        for mark in pairs(REPEAT_MARKS) do
+            if prev < mark and now >= mark and mark > count then count = mark end
+        end
+    end
+
+    local vars = { item = link, count = count, streak = session.dry }
+
+    if quality >= 5 then
+        self:Say("legendary", vars, { hype = true, jackpot = true })
+    elseif quality == 4 then
+        self:Say("epic", vars, { hype = true, jackpot = true })
+    elseif quality == 3 then
+        self:Say("rare", vars, { hype = true })
+    elseif count > 0 then
+        self:Say("repeat_item", vars)
+    elseif DROUGHT_MARKS[session.dry] then
+        self:Say("drought", vars)
+    elseif self:WantsChatter() then
+        if quality == 2 then
+            self:Say("uncommon", vars)
+        elseif db.mood < 25 then
+            self:Say("grumpy", vars)
+        else
+            self:Say(quality == 0 and "grey" or "common", vars)
+        end
+    end
+end
+
+function GC:OnLoot(link, qty)
+    local itemID = tonumber(link:match("item:(%d+)"))
+    if not itemID or not Item or not Item.CreateFromItemLink then
+        return self:React(link, 1, itemID, qty)
+    end
+    local item = Item:CreateFromItemLink(link)
+    if item:IsItemEmpty() then return end
+    item:ContinueOnItemLoad(function()
+        self:React(link, item:GetItemQuality() or 1, itemID, qty)
+    end)
+end
+
+function GC:OnMoney(copper)
+    if copper <= 0 then return end
+    self.db.stats.copper = self.db.stats.copper + copper
+    local vars = { gold = formatMoney(copper) }
+    if copper >= 1000000 then          -- 100g+
+        self:AdjustMood(10)
+        self:Say("money_big", vars, { hype = true, jackpot = true })
+    elseif copper < 100 then
+        if self:WantsChatter() then self:Say("money_tiny", vars) end
+    else
+        self:AdjustMood(1)
+        if self:WantsChatter() then self:Say("money", vars) end
+    end
+end
+
+----------------------------------------------------------------------
+-- Events
+----------------------------------------------------------------------
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("CHAT_MSG_LOOT")
+f:RegisterEvent("CHAT_MSG_MONEY")
+f:RegisterEvent("PLAYER_DEAD")
+f:RegisterEvent("PLAYER_LEVEL_UP")
+f:RegisterEvent("MERCHANT_SHOW")
+
+f:SetScript("OnEvent", function(_, event, arg1)
+    if event == "ADDON_LOADED" and arg1 == ADDON then
+        GoblinCommentaryDB = GoblinCommentaryDB or {}
+        copyDefaults(defaults, GoblinCommentaryDB)
+        GC.db = GoblinCommentaryDB
+    elseif event == "PLAYER_LOGIN" then
+        GC.UI:Init()
+        C_Timer.After(3, function() GC:Say("greeting") end)
+        -- mood slowly drifts back to neutral
+        C_Timer.NewTicker(60, function()
+            local m = GC.db.mood
+            if m > 52 then GC:AdjustMood(-2) elseif m < 48 then GC:AdjustMood(2) end
+        end)
+        -- the occasional unprompted remark when things are quiet
+        C_Timer.NewTicker(45, function()
+            if GC.db.chatty < 2 or InCombatLockdown() then return end
+            if GetTime() - session.lastCommentAt < 120 then return end
+            if math.random() < (GC.db.chatty == 3 and 0.5 or 0.25) then GC:Say("idle") end
+        end)
+    elseif not GC.db then
+        return
+    elseif event == "CHAT_MSG_LOOT" then
+        if type(arg1) ~= "string" then return end -- can be a secret/protected value on some clients
+        local link, qty = parseLoot(arg1)
+        if link then GC:OnLoot(link, qty) end
+    elseif event == "CHAT_MSG_MONEY" then
+        if type(arg1) ~= "string" then return end
+        GC:OnMoney(parseMoney(arg1))
+    elseif event == "PLAYER_DEAD" then
+        GC:AdjustMood(-8)
+        GC:Say("death")
+    elseif event == "PLAYER_LEVEL_UP" then
+        GC:AdjustMood(15)
+        GC:Say("levelup", { level = arg1 }, { hype = true })
+    elseif event == "MERCHANT_SHOW" then
+        -- don't nag on every vendor visit
+        if GetTime() - (session.lastVendor or 0) > 300 and math.random() < 0.6 then
+            session.lastVendor = GetTime()
+            GC:Say("vendor")
+        end
+    end
+end)
+
+----------------------------------------------------------------------
+-- Slash commands
+----------------------------------------------------------------------
+local function print_(msg) print("|cff33ff99Goblin:|r " .. msg) end
+
+SLASH_GOBLINCOMMENTARY1 = "/goblin"
+SLASH_GOBLINCOMMENTARY2 = "/gc"
+SlashCmdList.GOBLINCOMMENTARY = function(input)
+    local cmd, rest = (input or ""):lower():match("^(%S*)%s*(.-)$")
+    local db = GC.db
+    if cmd == "lock" then db.locked = true; print_("Locked.")
+    elseif cmd == "unlock" then db.locked = false; print_("Unlocked. Drag me around.")
+    elseif cmd == "mute" then db.muted = true; print_("Fine. I'll keep my opinions to myself.")
+    elseif cmd == "unmute" then db.muted = false; GC:Say("greeting")
+    elseif cmd == "hide" then db.hidden = true; GC.UI:Refresh()
+    elseif cmd == "show" then db.hidden = false; GC.UI:Refresh()
+    elseif cmd == "chatty" then
+        local n = tonumber(rest)
+        if n and n >= 1 and n <= 3 then db.chatty = math.floor(n); print_("Chattiness: " .. db.chatty)
+        else print_("Usage: /goblin chatty 1|2|3") end
+    elseif cmd == "mood" then
+        local n = tonumber(rest)
+        if n then GC:AdjustMood(n - db.mood); print_(("Mood set to %d (%s)"):format(db.mood, GC:MoodLabel()))
+        else print_("Usage: /goblin mood 0-100") end
+    elseif cmd == "model" then
+        -- /goblin model 7102  -> use that display ID;  /goblin model  -> back to default
+        db.displayID = tonumber(rest)
+        GC.UI:LoadGoblin(1)
+        print_(db.displayID and ("Model: display " .. db.displayID) or "Model: default goblins")
+    elseif cmd == "2d" then
+        GC.UI:Use2D()
+    elseif cmd == "zoom" then
+        local n = tonumber(rest)
+        if n then db.camDist = math.max(0.5, math.min(5, n)); GC.UI:FrameCamera() end
+        print_("Camera distance: " .. (db.camDist or 2.6) .. " (1 = face close-up, 3 = more body)")
+    elseif cmd == "nudge" then
+        -- shift the goblin inside his circle, in pixels: /goblin nudge 5 -3
+        local x, y = rest:match("^(%-?[%d%.]+)%s+(%-?[%d%.]+)$")
+        db.nudge = x and { tonumber(x), tonumber(y) } or nil
+        GC.UI:FrameCamera()
+        print_(db.nudge and ("Nudge: %s, %s"):format(x, y) or "Nudge reset.")
+    elseif cmd == "stats" then
+        local s = db.stats
+        print_(("Loots: %d  Greys: %d  Epics+: %d  Coin: %s  Mood: %s (%d)"):format(
+            s.loots, s.greys, s.epics, formatMoney(s.copper), GC:MoodLabel(), db.mood))
+        if s.bestLink then print_("Best ever: " .. s.bestLink) end
+    elseif cmd == "test" then
+        local cats = { "grey", "uncommon", "rare", "epic", "repeat_item", "drought", "money_big" }
+        local c = cats[math.random(#cats)]
+        GC:Say(c, { item = "[Linen Cloth]", count = 40, streak = 30, gold = formatMoney(1234567) },
+            { hype = (c == "epic" or c == "rare" or c == "money_big"), jackpot = (c == "epic" or c == "money_big") })
+    elseif cmd == "reset" then
+        GoblinCommentaryDB = nil
+        GoblinCommentaryDB = {}
+        copyDefaults(defaults, GoblinCommentaryDB)
+        GC.db = GoblinCommentaryDB
+        GC.UI:ResetPosition(); GC.UI:Refresh()
+        print_("Reset. Who am I? Where's my gold?")
+    else
+        print_("/goblin lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | reset")
+    end
+end

@@ -1,0 +1,325 @@
+local _, GC = ...
+
+local UI = {}
+GC.UI = UI
+
+local FACE = "Interface\\AddOns\\GoblinCommentary\\media\\face_%s.tga"
+
+-- Goblin display IDs found in this client's creature cache: Krazek, Booty Bay Bruiser, Gadgetzan Bruiser
+UI.DISPLAY_IDS = { 7164, 7102, 11375 }
+
+-- Animation IDs (AnimationData): stand, talk, emotes
+local A = {
+    stand = 0, talk = 60, exclaim = 61, question = 62, bow = 63, wave = 64, cheer = 65, dance = 66,
+    laugh = 67, rude = 70, roar = 71, kiss = 73, cry = 74, chicken = 75, beg = 76, applaud = 77,
+    shout = 78, flex = 79, shy = 80, point = 81,
+}
+
+-- What he does by himself now and then, per mood
+local IDLE = {
+    ecstatic   = { A.dance, A.cheer, A.laugh, A.flex },
+    giddy      = { A.laugh, A.applaud, A.cheer, A.wave },
+    content    = { A.question, A.point, A.flex },
+    grumpy     = { A.rude, A.roar, A.shout },
+    despairing = { A.cry, A.beg, A.cry },
+}
+
+-- What he does when he says a line from a category
+local REACT = {
+    legendary = { A.dance }, epic = { A.dance, A.cheer }, rare = { A.cheer, A.applaud },
+    uncommon = { A.applaud, A.laugh }, common = { A.talk }, grey = { A.rude, A.laugh, A.chicken },
+    grumpy = { A.rude, A.roar }, repeat_item = { A.laugh, A.question }, drought = { A.cry, A.beg },
+    money_tiny = { A.laugh, A.rude }, money = { A.cheer, A.talk }, money_big = { A.dance, A.cheer },
+    greeting = { A.wave, A.bow }, poke = { A.rude, A.shout, A.chicken },
+    death = { A.cry, A.beg, A.rude }, levelup = { A.cheer, A.dance, A.applaud },
+    vendor = { A.point, A.question }, idle = { A.question, A.flex, A.point },
+}
+
+local function pick(t) return t and t[math.random(#t)] end
+local BACKDROP = {
+    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = true, tileSize = 16, edgeSize = 16,
+    insets = { left = 4, right = 4, top = 4, bottom = 4 },
+}
+
+local function makeScale(group, from, to, duration, order)
+    local a = group:CreateAnimation("Scale")
+    if a.SetScaleFrom then
+        a:SetScaleFrom(from, from)
+        a:SetScaleTo(to, to)
+    else
+        a:SetScale(to / from, to / from)
+    end
+    a:SetDuration(duration)
+    a:SetOrder(order)
+    a:SetSmoothing("IN_OUT")
+    return a
+end
+
+function UI:Init()
+    local f = CreateFrame("Frame", "GoblinCommentaryFrame", UIParent, "BackdropTemplate")
+    self.frame = f
+    f:SetSize(210, 66)
+    f:SetBackdrop(BACKDROP)
+    f:SetBackdropColor(0.05, 0.05, 0.05, 0.8)
+    f:SetBackdropBorderColor(0.85, 0.7, 0.2, 1)
+    f:SetClampedToScreen(true)
+    f:SetMovable(true)
+    f:EnableMouse(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", function(s) if not GC.db.locked then s:StartMoving() end end)
+    f:SetScript("OnDragStop", function(s)
+        s:StopMovingOrSizing()
+        local p, _, rp, x, y = s:GetPoint()
+        GC.db.point = { p, rp, x, y }
+    end)
+    f:SetScript("OnMouseUp", function(_, button)
+        if button == "LeftButton" and not (self.bubble:IsShown() and self.bubble:GetAlpha() > 0.5) then
+            GC:Say("poke")
+        end
+    end)
+    f:SetScript("OnEnter", function(s)
+        local st = GC.db.stats
+        GameTooltip:SetOwner(s, "ANCHOR_BOTTOM")
+        GameTooltip:AddLine("Grizzik the Loot Goblin", 1, 0.82, 0)
+        GameTooltip:AddDoubleLine("Mood", ("%s (%d)"):format(GC:MoodLabel(), GC.db.mood), 1, 1, 1, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Loots seen", st.loots, 1, 1, 1, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Greys suffered", st.greys, 1, 1, 1, 0.6, 0.6, 0.6)
+        GameTooltip:AddDoubleLine("Epics+", st.epics, 1, 1, 1, 0.64, 0.21, 0.93)
+        if st.bestLink then GameTooltip:AddLine("Best: " .. st.bestLink) end
+        GameTooltip:AddLine("Click to poke. Drag to move. /goblin for options.", 0.5, 0.5, 0.5)
+        GameTooltip:Show()
+    end)
+    f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    -- the goblin: a big transparent model area standing on the panel's left edge and
+    -- overflowing above it, drawn on top so emotes (arms, dancing) are never hidden
+    local holder = CreateFrame("Frame", nil, f)
+    holder:SetSize(150, 180)
+    holder:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", -38, 4)
+    holder:SetFrameLevel(f:GetFrameLevel() + 20)
+    self.holder = holder
+
+    local portrait = holder:CreateTexture(nil, "ARTWORK")
+    portrait:SetSize(96, 96)
+    portrait:SetPoint("BOTTOM", 0, 4)
+    portrait:Hide()
+    self.portrait = portrait
+
+    local model = CreateFrame("PlayerModel", nil, holder)
+    model:SetAllPoints()
+    model:SetScript("OnModelLoaded", function() self:FrameCamera() end)
+    model:SetScript("OnAnimFinished", function() self:BackToIdle() end)
+    self.model = model
+
+    local bounce = portrait:CreateAnimationGroup()
+    makeScale(bounce, 1, 1.35, 0.12, 1)
+    makeScale(bounce, 1.35, 1, 0.2, 2)
+    bounce:SetLooping("NONE")
+    self.bounce = bounce
+
+    -- name
+    local name = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    name:SetPoint("TOPLEFT", f, "TOPLEFT", 90, -12)
+    name:SetText("Grizzik")
+
+    local moodText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    moodText:SetPoint("LEFT", name, "RIGHT", 6, 0)
+    self.moodText = moodText
+
+    -- mood bar
+    local bar = CreateFrame("StatusBar", nil, f)
+    bar:SetSize(108, 12)
+    bar:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 90, 14)
+    bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+    bar:SetMinMaxValues(0, 100)
+    local bg = bar:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(0, 0, 0, 0.6)
+    self.bar = bar
+
+    -- speech bubble
+    local bubble = CreateFrame("Frame", nil, f, "BackdropTemplate")
+    bubble:SetBackdrop(BACKDROP)
+    bubble:SetBackdropColor(1, 0.97, 0.85, 0.95)
+    bubble:SetBackdropBorderColor(0.3, 0.25, 0.1, 1)
+    bubble:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 84, 4)
+    bubble:SetWidth(240)
+    bubble:Hide()
+
+    local text = bubble:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    text:SetPoint("TOPLEFT", 10, -10)
+    text:SetWidth(220)
+    text:SetJustifyH("LEFT")
+    text:SetTextColor(0.15, 0.1, 0.05)
+    self.text = text
+    self.bubble = bubble
+
+    -- little tail under the bubble
+    local tail = bubble:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    tail:SetPoint("BOTTOMRIGHT", bubble, "BOTTOMLEFT", 5, 8)
+    tail:SetText("<")
+    tail:SetTextColor(1, 0.97, 0.85)
+
+    self:ResetPosition()
+    self:LoadGoblin(1)
+    self:UpdateMood()
+    self:Refresh()
+
+    -- every so often he emotes by himself, depending on mood
+    C_Timer.NewTicker(14, function()
+        if self.use3D and not self.busy and f:IsVisible() and math.random() < 0.6 then
+            self:Emote(pick(IDLE[GC:MoodLabel():lower()]))
+        end
+    end)
+end
+
+----------------------------------------------------------------------
+-- 3D goblin
+----------------------------------------------------------------------
+function UI:LoadGoblin(i)
+    local ids = GC.db.displayID and { GC.db.displayID } or self.DISPLAY_IDS
+    local id = ids[i]
+    if not id then return self:Use2D() end
+    self.use3D = true
+    self.model:Show()
+    self.portrait:Hide()
+    self.model:ClearModel()
+    self.model:SetDisplayInfo(id)
+    self:FrameCamera()
+    -- some clients report "loaded" before the bounds are known; re-frame a moment later
+    C_Timer.After(0.2, function() self:FrameCamera() end)
+    C_Timer.After(1, function() self:FrameCamera() end)
+    -- if nothing loaded, try the next goblin, then give up and draw him
+    C_Timer.After(2, function()
+        local ok = not self.model.GetModelFileID or (self.model:GetModelFileID() or 0) > 0
+        if not ok then self:LoadGoblin(i + 1) end
+    end)
+end
+
+function UI:Use2D()
+    self.use3D = false
+    self.model:Hide()
+    self.portrait:Show()
+    self.face = nil
+    self:SetFace()
+end
+
+function UI:FrameCamera()
+    local m = self.model
+    -- full portrait zoom keeps the camera aimed at the head; distance scale backs off along that line
+    m:SetPortraitZoom(1)
+    m:SetCamDistanceScale(GC.db.camDist or 2.6)
+    m:SetPosition(0, 0, 0)
+    if m.SetViewTranslation then
+        local n = GC.db.nudge or { 0, 0 }
+        m:SetViewTranslation(n[1], n[2])
+    end
+    m:SetRotation(0.12)
+    if not self.busy then m:SetAnimation(A.stand) end
+end
+
+function UI:Emote(anim, seconds)
+    if not self.use3D or not anim then return end
+    self.busy = true
+    self.model:SetAnimation(anim)
+    local token = {}
+    self.emoteToken = token
+    C_Timer.After(seconds or 3, function()
+        if self.emoteToken == token then self:BackToIdle() end
+    end)
+end
+
+function UI:BackToIdle()
+    self.busy = false
+    self.emoteToken = nil
+    if self.use3D then self.model:SetAnimation(A.stand) end
+end
+
+function UI:ResetPosition()
+    local f, p = self.frame, GC.db.point
+    f:ClearAllPoints()
+    if p then
+        f:SetPoint(p[1], UIParent, p[2], p[3], p[4])
+    else
+        f:SetPoint("CENTER", UIParent, "CENTER", 300, -150)
+    end
+end
+
+function UI:Refresh()
+    if not self.frame then return end
+    self.frame:SetShown(not GC.db.hidden)
+end
+
+function UI:UpdateMood()
+    if not self.bar then return end
+    local m = GC.db.mood
+    self.bar:SetValue(m)
+    -- one mood color for bar, border and label: red -> yellow -> green, cold blue when despairing
+    local r, g, b
+    if m < 20 then
+        r, g, b = 0.35, 0.55, 1
+    else
+        r = m < 50 and 1 or (1 - (m - 50) / 50)
+        g = m > 50 and 1 or (m / 50)
+        b = 0.1
+    end
+    self.bar:SetStatusBarColor(r, g, b)
+    self.frame:SetBackdropBorderColor(r, g, b, 1)
+    self.moodText:SetText(GC:MoodLabel())
+    self.moodText:SetTextColor(r, g, b)
+    self:SetFace()
+end
+
+-- Face follows the mood label unless an override (e.g. "jackpot") is given
+function UI:SetFace(override)
+    if not self.portrait then return end
+    local face = override or GC:MoodLabel():lower()
+    if face ~= self.face then
+        self.face = face
+        self.portrait:SetTexture(FACE:format(face))
+    end
+end
+
+function UI:Say(msg, opts)
+    if not self.bubble or GC.db.hidden then return end
+    opts = opts or {}
+    local bubble = self.bubble
+
+    if UIFrameFadeRemoveFrame then UIFrameFadeRemoveFrame(bubble) end
+    self.text:SetText(msg)
+    bubble:SetHeight(self.text:GetStringHeight() + 20)
+    bubble:SetAlpha(1)
+    bubble:Show()
+
+    if opts.hype then
+        self.bounce:Stop()
+        self.bounce:Play()
+        if opts.jackpot and not self.use3D then self:SetFace("jackpot") end
+        if SOUNDKIT and SOUNDKIT.UI_EPICLOOT_TOAST and opts.sound ~= false then
+            PlaySound(SOUNDKIT.UI_EPICLOOT_TOAST)
+        end
+    end
+
+    local duration = 4 + #msg / 25
+    if self.use3D then
+        -- yap first, then react
+        self:Emote(opts.hype and A.exclaim or A.talk, 1.6)
+        local react = pick(REACT[opts.category])
+        if react then
+            C_Timer.After(1.6, function() self:Emote(react, math.min(duration - 1.6, 4)) end)
+        end
+    end
+
+    local token = {}
+    self.sayToken = token
+    C_Timer.After(duration, function()
+        if self.sayToken ~= token then return end -- a newer line took over
+        self:SetFace() -- back to the mood face
+        UIFrameFadeOut(bubble, 1, 1, 0)
+        C_Timer.After(1.05, function()
+            if self.sayToken == token then bubble:Hide() end
+        end)
+    end)
+end

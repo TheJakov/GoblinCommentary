@@ -1,0 +1,10 @@
+## Interface: 16001, 120001, 110207, 50500, 11508
+## Title: Goblin Commentary
+## Notes: A loot goblin who has opinions about everything you pick up.
+## Author: you
+## Version: 0.1.0
+## SavedVariables: GoblinCommentaryDB
+
+Lines.lua
+Core.lua
+UI.lua

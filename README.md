@@ -33,6 +33,11 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
   <em>A repair bill: he takes it personally.</em>
 </p>
 
+<p align="center">
+  <img src="docs/media/despairing.png" alt="Grizzik despairing over a grey item" width="580"><br>
+  <em>A grey drop at rock bottom: the border turns cold blue, and the murlocs are laughing.</em>
+</p>
+
 <sub>Recorded in Booty Bay with <code>/goblin demo</code>, so you don't need an actual Thunderfury to see this.</sub>
 
 ---

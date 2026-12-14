@@ -147,10 +147,13 @@ GoblinCommentary/
 ## Development
 
 ### Live reload
-Symlink the repo into your AddOns folder so changes show up after a `/reload`:
+Link the repo into your AddOns folder so changes show up after a `/reload`:
 ```sh
-ln -s "$(pwd)" "/Applications/World of Warcraft/<client>/Interface/AddOns/GoblinCommentary"
+tools/utils/devlink.sh on       # link this repo into the game
+tools/utils/devlink.sh off      # remove the link (to play a CurseForge/release install)
+tools/utils/devlink.sh status   # show what's installed
 ```
+It defaults to WoW: Forever on macOS; for another client set `WOW_ADDONS=/path/to/Interface/AddOns`. It only ever removes a link, never a real folder: if an installed copy is in the way, `on --force` moves it out of `AddOns` instead of deleting it.
 - **`.lua` edits**: `/reload` is enough.
 - **New files or `.toc` changes**: restart the game client.
 

@@ -158,6 +158,12 @@ It defaults to WoW: Forever on macOS; for another client set `WOW_ADDONS=/path/t
 - **`.lua` edits**: `/reload` is enough.
 - **New files or `.toc` changes**: restart the game client.
 
+### Linting
+[luacheck](https://github.com/lunarmodules/luacheck) (`brew install luacheck`) checks for accidental globals and other mistakes; the rules are in [`.luacheckrc`](.luacheckrc):
+```sh
+luacheck .
+```
+
 ### Adding lines
 Everything he says lives in [`Lines.lua`](Lines.lua), grouped by category. Lines can use these placeholders:
 

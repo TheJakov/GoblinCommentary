@@ -65,7 +65,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 ## Installation
 
 ### CurseForge (recommended)
-Install **[Goblin Commentary from CurseForge](https://www.curseforge.com/wow/addons/goblin-commentary)** with the CurseForge app, which also keeps it updated. Until v1.0.0 the builds are betas: if the app doesn't show it, set the addon's release type to *Beta*.
+Install **[Goblin Commentary from CurseForge](https://www.curseforge.com/wow/addons/goblin-commentary)** with the CurseForge app, which also keeps it updated.
 
 ### GitHub Releases
 1. Download the latest `GoblinCommentary-<version>-forever.zip` from **[Releases](https://github.com/TheJakov/GoblinCommentary/releases)**. Beta builds are marked *Pre-release*.

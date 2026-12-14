@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://github.com/TheJakov/GoblinCommentary/releases"><img src="https://img.shields.io/github/v/release/TheJakov/GoblinCommentary?include_prereleases&color=e8b630" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TheJakov/GoblinCommentary" alt="License: MIT"></a>
+  <a href="https://www.curseforge.com/wow/addons/goblin-commentary"><img src="https://img.shields.io/curseforge/dt/1873491?logo=curseforge&label=CurseForge&color=f16436" alt="CurseForge downloads"></a>
   <a href="https://github.com/TheJakov/GoblinCommentary/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/TheJakov/GoblinCommentary/release.yml?event=push&label=release%20build" alt="Release build"></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/WoW%3A%20Forever-1.60.1-e8b630?logo=battledotnet&logoColor=white" alt="WoW: Forever 1.60.1"></a>
   <a href="https://buymeacoffee.com/jakov"><img src="https://img.shields.io/badge/Buy%20Grizzik%20a%20beer-%F0%9F%8D%BA-ffdd00?logo=buymeacoffee&logoColor=black" alt="Buy Grizzik a beer"></a>
@@ -63,8 +64,8 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 
 ## Installation
 
-### CurseForge
-*Coming soon.*
+### CurseForge (recommended)
+Install **[Goblin Commentary from CurseForge](https://www.curseforge.com/wow/addons/goblin-commentary)** with the CurseForge app, which also keeps it updated. Until v1.0.0 the builds are betas: if the app doesn't show it, set the addon's release type to *Beta*.
 
 ### GitHub Releases
 1. Download the latest `GoblinCommentary-<version>-forever.zip` from **[Releases](https://github.com/TheJakov/GoblinCommentary/releases)**. Beta builds are marked *Pre-release*.
@@ -77,7 +78,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 To update, delete the old `GoblinCommentary` folder and unzip the new release. Your settings and stats are kept.
 
 ### From source
-Clone the repository into your AddOns folder as **`GoblinCommentary`** (the folder name must match the `.toc` file). Running from source shows the version as `dev`.
+Clone the repository into your AddOns folder as **`GoblinCommentary`** (the folder name must match the `.toc` file). Running from source shows the version as `dev build`.
 
 ## Usage
 
@@ -196,7 +197,8 @@ Releases are built by the [BigWigsMods packager](https://github.com/BigWigsMods/
 
 ## Roadmap
 
-- [ ] CurseForge / Wago release with an automated packager
+- [x] CurseForge release with an automated packager
+- [ ] Wago release
 - [ ] Verify Retail and other Classic flavors
 - [ ] End-of-session roast summary
 - [ ] Goblin voice lines

@@ -1,9 +1,20 @@
 # Goblin Commentary
 
-## Unreleased
+## v1.0.0
+
+The first stable release. Meet **Grizzik**, a loot goblin with opinions about everything you pick up.
+
+- **Loot commentary** in a speech bubble, with 230+ lines across every quality tier, coin, repeats, dry streaks, repair bills, full bags, deaths and level-ups
+- **A mood system** from Despairing to Ecstatic, shown by his animations, the mood bar and the frame color
+- **An animated 3D goblin** who dances on epics, gestures rudely at greys and emotes on his own, at a calm pace
+- **Quiet in combat and in dungeons and raids** by default, with a catch-up recap afterwards
+- **An options panel** (`/goblin`), lifetime stats, harassment reports for every poke, and a bribe button
+
+Changes since beta5:
 
 - **Demo mode**: `/goblin demo` plays a short show with real items, from a grey drop to Thunderfury; `/goblin demo epic` (or another step) plays just one. Stats aren't affected.
-- Money amounts leave out empty parts: "37g" instead of "37g 0s 0c".
+- Money amounts leave out empty parts: "37g" instead of "37g 0s 0c"
+- Development copies show "dev build" in the options panel
 
 ## v1.0.0-beta5
 

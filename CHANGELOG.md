@@ -1,11 +1,13 @@
 # Goblin Commentary
 
-## Unreleased
+## v1.2.0
+
+Grizzik knows where you are.
 
 - **He knows where you are**: one line when you arrive in a goblin town, a capital, any classic zone, or any classic dungeon or raid (470 new lines, 6–7 per place). *"The Deadmines? My cousin works here. Don't kill him. Okay, kill him, he owes me money."* Dungeons and raids work in every client language; towns and zones need an English client.
 - He speaks once at a dungeon's door even in quiet mode, then stays quiet as usual
 - Controlled by the **Idle and place remarks** option (formerly *Idle remarks*)
-- `/goblin where` shows what he sees in the current zone
+- `/goblin where` shows what he sees in the current zone, and why he did or didn't comment on your last arrival
 
 ## v1.1.0
 

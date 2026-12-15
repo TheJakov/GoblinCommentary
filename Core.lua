@@ -27,7 +27,7 @@ local defaults = {
 }
 
 -- Per-session state (not saved)
-local session = { counts = {}, dry = 0, lastCommentAt = 0, lastLine = {} }
+local session = { counts = {}, dry = 0, lastCommentAt = 0, lastLine = {}, placeSaid = {}, lastPlaceAt = 0 }
 
 -- What happened while he was keeping quiet, for the catch-up line
 local held = { loots = 0, greys = 0, copper = 0, bestQuality = -1, best = nil }
@@ -165,6 +165,60 @@ function GC:Say(category, vars, opts)
     opts = opts or {}
     opts.category = category
     if self.UI then self.UI:Say(text, opts) end
+end
+
+----------------------------------------------------------------------
+-- Places: one remark when you arrive somewhere he knows
+----------------------------------------------------------------------
+local PLACE_GAP      = 60    -- seconds between any two place remarks
+local PLACE_COOLDOWN = 1200  -- the same town, dungeon or raid at most every 20 minutes
+local ZONE_COOLDOWN  = 3600  -- the same zone at most every hour
+
+function GC:FindPlace()
+    local inside, kind = IsInInstance()
+    if inside and kind ~= "none" then
+        local instanceID = select(8, GetInstanceInfo())
+        for key, place in pairs(self.Places) do
+            if place.instance and place.instance == instanceID then return key, place end
+        end
+        return
+    end
+    local subzone, zone = GetSubZoneText(), GetRealZoneText()
+    for key, place in pairs(self.Places) do
+        if place.subzone and place.subzone == subzone then return key, place end
+    end
+    for key, place in pairs(self.Places) do
+        if place.zone and place.zone == zone then return key, place end
+    end
+end
+
+-- why the last arrival got no remark, for /goblin where
+local function skipped(why) session.placeWhy = why end
+
+function GC:RemarkOnPlace()
+    local db = self.db
+    if db.muted then return skipped("muted") end
+    if not db.idleChatter then return skipped("idle and place remarks are off") end
+    if UnitOnTaxi("player") then return skipped("on a flight") end
+    if InCombatLockdown() or UnitAffectingCombat("player") then return skipped("in combat") end
+    if UnitIsDeadOrGhost("player") then return skipped("dead") end
+    local key, place = self:FindPlace()
+    if not key then return skipped("unknown place") end
+    local now = GetTime()
+    -- arriving in a dungeon or raid always counts, even right after a zone remark
+    -- several events fire on one arrival; repeats for the place he just named stay silent
+    if key == session.lastPlaceKey and now - session.lastPlaceAt < PLACE_GAP then return end
+    if not place.instance and now - session.lastPlaceAt < PLACE_GAP then
+        return skipped(("%s: another place remark %ds ago"):format(key, now - session.lastPlaceAt))
+    end
+    local cooldown = (place.zone and not place.town) and ZONE_COOLDOWN or PLACE_COOLDOWN
+    if session.placeSaid[key] and now - session.placeSaid[key] < cooldown then
+        return skipped(("%s: already said %d min ago"):format(key, (now - session.placeSaid[key]) / 60))
+    end
+    skipped(("%s: said a line"):format(key))
+    session.placeSaid[key], session.lastPlaceAt, session.lastPlaceKey = now, now, key
+    -- one line at a dungeon's door is fine even in quiet mode; he goes quiet after that
+    self:Say("place_" .. key, nil, { force = place.instance ~= nil })
 end
 
 -- Should we comment on something unremarkable?
@@ -453,6 +507,8 @@ f:RegisterEvent("UI_ERROR_MESSAGE")
 f:RegisterEvent("PLAYER_REGEN_ENABLED")
 f:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
+f:RegisterEvent("ZONE_CHANGED")
+f:RegisterEvent("PLAYER_CONTROL_GAINED")
 
 f:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "ADDON_LOADED" and arg1 == ADDON then
@@ -522,6 +578,12 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
         C_Timer.After(1.5, function() GC:CatchUp() end)
     elseif event == "ZONE_CHANGED_NEW_AREA" or event == "PLAYER_ENTERING_WORLD" then
         C_Timer.After(3, function() GC:CatchUp() end)
+        -- not on login or /reload: that's the greeting's moment
+        local loginOrReload = event == "PLAYER_ENTERING_WORLD" and (arg1 or arg2)
+        if not loginOrReload then C_Timer.After(2.5, function() GC:RemarkOnPlace() end) end
+    elseif event == "ZONE_CHANGED" or event == "PLAYER_CONTROL_GAINED" then
+        -- walking into a town, or landing after a flight
+        C_Timer.After(2.5, function() GC:RemarkOnPlace() end)
     end
 end)
 
@@ -574,6 +636,13 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
             s.loots, s.greys, s.epics, formatMoney(s.copper), GC:MoodLabel(), db.mood))
         print_(("Harassment reports filed: %d (%s)  Bribes paid: %d"):format(s.pokes, GC:PokeRank(), s.bribes))
         if s.bestLink then print_("Best ever: " .. s.bestLink) end
+    elseif cmd == "where" then
+        -- what he sees here, for adding places
+        local key = GC:FindPlace()
+        local _, kind, _, _, _, _, _, instanceID = GetInstanceInfo()
+        print_(("Zone: %s  Subzone: %s  Instance: %s (%s)  Known place: %s"):format(
+            GetRealZoneText() or "?", GetSubZoneText() or "", tostring(instanceID), kind or "none", key or "none"))
+        print_("Last arrival: " .. (session.placeWhy or "nothing yet this session"))
     elseif cmd == "demo" then
         GC:Demo(rest)
     elseif cmd == "test" then
@@ -590,6 +659,6 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
     elseif cmd == "" or cmd == "options" or cmd == "config" or cmd == "settings" then
         GC.Options:Open()
     else
-        print_("/goblin (options) | lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | demo [step] | bribe | resetpos | reset")
+        print_("/goblin (options) | lock | unlock | mute | unmute | show | hide | chatty 1-3 | mood 0-100 | model [id] | 2d | zoom 0.5-5 | nudge x y | stats | test | demo [step] | where | bribe | resetpos | reset")
     end
 end

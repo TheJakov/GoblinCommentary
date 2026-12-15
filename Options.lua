@@ -184,7 +184,7 @@ function O:Build()
     checkbox(p, "Vendor tips and repair bills", "Roasts your repair bill at vendors that repair, otherwise the odd money tip (at most every 5 minutes).", L, top - 242,
         function() return db().vendorTips end,
         function(v) db().vendorTips = v end)
-    checkbox(p, "Idle remarks", "The odd unprompted comment when things are quiet. Never in combat.", L, top - 268,
+    checkbox(p, "Idle and place remarks", "The odd unprompted comment when things are quiet, and a line when you arrive in a town, zone, dungeon or raid he knows. Never in combat.", L, top - 268,
         function() return db().idleChatter end,
         function(v) db().idleChatter = v end)
     checkbox(p, "Sound on big loot", "Play the loot-toast sound on epics, big gold and level-ups.", L, top - 294,

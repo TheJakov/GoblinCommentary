@@ -36,6 +36,7 @@ local REACT = {
     welcome = { A.wave, A.bow }, bags_full = { A.shout, A.beg }, repair = { A.rude, A.cry },
     repair_big = { A.cry, A.beg }, catchup = { A.laugh, A.question }, catchup_good = { A.cheer, A.dance },
     catchup_money = { A.cheer, A.talk }, bribe = { A.cheer, A.laugh }, bribe_happy = { A.laugh, A.flex },
+    place = { A.point, A.wave, A.question },
 }
 
 local function pick(t) return t and t[math.random(#t)] end
@@ -341,7 +342,7 @@ function UI:Say(msg, opts)
     if self.use3D then
         -- normal lines: no talking animation, the bubble is enough.
         -- a reaction only if it's guaranteed or the emote window is open; either way it uses the window
-        local react = pick(REACT[opts.category])
+        local react = pick(REACT[opts.category] or ((opts.category or ""):find("^place_") and REACT.place))
         local allowed = react and (opts.forceEmote or GUARANTEED[opts.category] or opts.grey
             or GetTime() >= self.nextEmoteAt)
         if allowed then self:ScheduleNextEmote() end

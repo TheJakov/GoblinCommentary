@@ -1,8 +1,10 @@
 # Goblin Commentary
 
-## Unreleased
+## v1.1.0
 
-- **139 new lines** (400 in total): more roasts for every loot tier, coin, repairs, deaths, level-ups, droughts, full bags, idle chatter, recaps, bribes and pokes
+Grizzik has a lot more to say.
+
+- **139 new lines** (400 in total): more roasts for every loot tier, coin, repairs, deaths, level-ups, droughts, full bags, idle chatter, recaps, bribes and pokes. He repeats himself a lot less now.
 
 ## v1.0.0
 

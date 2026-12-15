@@ -1,5 +1,9 @@
 # Goblin Commentary
 
+## Unreleased
+
+- **139 new lines** (400 in total): more roasts for every loot tier, coin, repairs, deaths, level-ups, droughts, full bags, idle chatter, recaps, bribes and pokes
+
 ## v1.0.0
 
 The first stable release. Meet **Grizzik**, a loot goblin with opinions about everything you pick up.

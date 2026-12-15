@@ -12,6 +12,11 @@ GC.Lines = {
         "Oh good, you're back. I was about to sell your bags.",
         "Welcome back! I took the liberty of reading your mail. Very boring.",
         "Ready to work? I'm ready to supervise. And take a cut.",
+        "Another day, another chance to get rich. Mostly me. You're the muscle.",
+        "{name}! Perfect timing. The market's open and my pockets are empty.",
+        "I counted our gold while you were gone. Twice. Still not enough.",
+        "Let's go, {name}. Somewhere out there, a treasure chest is waiting to disappoint us.",
+        "Back to work! The vault won't fill itself, and I refuse to.",
     },
 
     grey = {
@@ -31,6 +36,12 @@ GC.Lines = {
         "{item}. That's not loot, that's a cry for help.",
         "I'd sell {item} to a gnome. They'll buy anything shiny. It isn't shiny, but gnomes are dumb.",
         "Smells like {item}. Looks like {item}. Worth like {item}.",
+        "{item}. I've seen more value in a murloc's dental plan.",
+        "Congratulations, you've looted {item}. Somewhere a vendor just sighed.",
+        "{item}? Even the kobolds threw that one away.",
+        "Oh, {item}. Grey, like my hopes for you.",
+        "{item}. I'd call it junk, but junk has standards.",
+        "Careful with {item}. Drop it and you might accidentally improve it.",
     },
 
     common = {
@@ -51,6 +62,11 @@ GC.Lines = {
         "Ah, {item}. The beige of loot.",
         "{item}. Somebody worked hard to make that. Nobody worked hard to want it.",
         "{item}. Cheap, plentiful, boring. Like gnome engineering.",
+        "{item}. The loot equivalent of a polite nod.",
+        "{item}. Not bad. Not good. Just there. Like a gnome at a party.",
+        "{item}. Somewhere, a tailor just got slightly excited.",
+        "{item}. White. Plain. Honest. I hate honest.",
+        "{item}. Bag it. Sell it. Forget it. In that order.",
     },
 
     uncommon = {
@@ -63,6 +79,12 @@ GC.Lines = {
         "{item}. I know three guys who'd pay for that. Two of 'em are even alive.",
         "Look at {item}! You're practically a capitalist now!",
         "{item}! Mark it up, mark it up, MARK IT UP!",
+        "{item}! Green means go! Go sell it!",
+        "A green! {item}! Somebody's eating well tonight. Me. I'm somebody.",
+        "{item}. Don't get cocky. Okay, a little cocky.",
+        "{item}! Not epic, but I'd take it out for a nice dinner.",
+        "Green! {item}! The enchanter's gonna weep tears of dust.",
+        "{item}. Every fortune starts with a green. And ten thousand more greens.",
     },
 
     rare = {
@@ -75,6 +97,12 @@ GC.Lines = {
         "{item}! The Steamwheedle Cartel's gonna hear about this!",
         "{item}! Quick, put it away before a gnome sees it!",
         "Ohhh, {item}. I'm putting that in the vault. The SECRET vault.",
+        "{item}! Blue! Bluer than a gnome holding his breath!",
+        "{item}! I'm updating your value in the ledger. Upward, for once!",
+        "Ooh, {item}. That's not loot, that's leverage.",
+        "{item}! Act casual. Rares can smell fear.",
+        "BLUE! {item}! Somebody start the haggling music!",
+        "{item}! You made a goblin happy. That's usually very expensive.",
     },
 
     epic = {
@@ -105,6 +133,12 @@ GC.Lines = {
         "EPIC! Clear my schedule! Clear EVERYONE'S schedule!",
         "{item}! Finally, a drop worthy of a goblin's greed!",
         "Hold the phone. Hold ALL the phones. {item}!",
+        "{item}!!! I just tripled my own commission! Out of pure joy!",
+        "EPIC! {item}! Somebody tell my ex-wife! No, wait, she'll want half!",
+        "PURPLE! I'm hiring a bard! He sings about {item} and nothing else, forever!",
+        "{item}! Lock the doors! Close the curtains! Count it again!",
+        "{item}!!! I'm so happy I almost gave someone a discount!",
+        "EPIC! Best thing that's happened to me since I sold sand in Tanaris!",
     },
 
     legendary = {
@@ -124,6 +158,11 @@ GC.Lines = {
         "{item}! Every goblin in Azeroth just felt a disturbance in the economy!",
         "I've waited my whole life for this. Well, the last ten minutes. {item}!",
         "{item}! Kezan will remember this day! Mostly because I'll make 'em!",
+        "{item}... Somewhere, the Trade Prince just felt a little poorer.",
+        "ORANGE?! It's going in my will! Then I'm living forever, just to spite the heirs!",
+        "{item}. I'm not touching it. I'm not worthy. ...Okay, I touched it.",
+        "LEGENDARY! I'm minting a coin with your face on it! The back has my face. Bigger.",
+        "{item}! Every vault in Undermine just got jealous.",
     },
 
     repeat_item = {
@@ -134,6 +173,11 @@ GC.Lines = {
         "{count} {item}! We're cornering the market! There is no market, but we're cornering it!",
         "{item} #{count}. I'm naming them. This one's Gary.",
         "{count}x {item}. Supply and demand, friend. We've got ALL the supply.",
+        "{count}x {item}. You're not looting anymore, you're farming disappointment.",
+        "{item} number {count}. That mob must be printing them.",
+        "{count} {item}. I made a spreadsheet. It's one column. It's all {item}.",
+        "{count}x {item}. If we flood the market, at least we'll drown together.",
+        "Another {item}. That's {count}. Collect the whole set! It's all the same one!",
     },
 
     drought = {
@@ -144,6 +188,11 @@ GC.Lines = {
         "{streak} loots of garbage. I've had better luck at Gurubashi gambling tables.",
         "{streak} loots. Did you kick a Venture Co. shredder? Is this karma?",
         "{streak} and counting. I'm pretty sure this zone owes us money.",
+        "{streak} loots. I've started praying. To gold. It's not answering.",
+        "{streak} without a green. A Venture Co. intern has better luck than this.",
+        "{streak} loots and nothing. I'm checking if these mobs unionized.",
+        "{streak} loots. I'm not saying this zone is cursed, but I've hired a priest.",
+        "{streak} loots of pure sadness. Somewhere, a green item is hiding from us.",
     },
 
     grumpy = {
@@ -154,6 +203,11 @@ GC.Lines = {
         "{item}. I'm filing a complaint with the cartel.",
         "Wonderful. {item}. Put it on my tab of sorrows.",
         "{item}. You know what, keep it. Keep all of it. I'm done.",
+        "{item}. Sure. Why not. Nothing matters.",
+        "{item}. Adding it to the list of things we don't talk about.",
+        "{item}. I'm not sulking. I'm calculating my emotional damages. You owe me.",
+        "{item}. Don't look at me. I'm having a moment.",
+        "{item}. My therapist's gonna love this one. She charges by the disappointment.",
     },
 
     money_tiny = {
@@ -171,6 +225,11 @@ GC.Lines = {
         "{gold}? Who carries that little? Who LIVES like that?",
         "{gold}. Copper's still money, friend. Sad money, but money.",
         "{gold}. Put it toward your repair bill. All 0.01% of it.",
+        "{gold}. I've tipped stable boys more than that. Not much more.",
+        "{gold}. That's not income, that's lint.",
+        "{gold}? That mob was clearly saving up for something better.",
+        "{gold}. Careful, don't strain your back carrying it.",
+        "{gold}. At this rate you'll afford a mount sometime after I'm dead.",
     },
 
     money = {
@@ -189,6 +248,11 @@ GC.Lines = {
         "{gold}. A goblin never says no to coin. Or yes. A goblin just takes it.",
         "{gold}! Keep 'em coming! I've got bills! And a vault! And a second vault!",
         "{gold}. Coin in the pocket beats loot in the bag, friend.",
+        "{gold}! Into the purse, before it changes its mind!",
+        "{gold}. Honest money! Well, money. Let's not get carried away.",
+        "{gold}! Heavy pockets, light heart.",
+        "{gold}! I can hear the vault humming happily.",
+        "{gold}. Not bad. Not bad at all. Do it again.",
     },
 
     money_big = {
@@ -196,6 +260,12 @@ GC.Lines = {
         "{gold}! I love you. I mean I love the gold. But a little bit you.",
         "{gold}!!! Take that, Booty Bay!",
         "{gold}! I'm buying a zeppelin! A SMALL one! Made of GOLD!",
+        "{gold}! Somebody pinch me! Then pay me for the pinch!",
+        "{gold}?! I'm gonna roll in it! Like a gnome in a scrap pile!",
+        "{gold}! THIS is why I get out of the bag in the morning!",
+        "{gold}! Make room in the vault! Throw out the old vault!",
+        "{gold}! My accountant just fainted. Happily, for once.",
+        "{gold}! I'm gonna need a bruiser just to carry this home!",
     },
 
     death = {
@@ -206,6 +276,11 @@ GC.Lines = {
         "Death is just the universe's way of charging you a repair fee.",
         "Hey! Dead heroes don't loot! Get up!",
         "I'm not saying you're bad at this. Your durability is saying it.",
+        "And down you go. I'll update your obituary. And your invoice.",
+        "Dead? Again? I should've sold you insurance.",
+        "Look on the bright side. Actually, there isn't one. It's all repairs.",
+        "Another death. The spirit healer knows your usual by now.",
+        "Bold of you to die with MY gold in your pockets.",
     },
 
     levelup = {
@@ -213,6 +288,11 @@ GC.Lines = {
         "Level {level}! That means bigger mobs, bigger loot, bigger cut for me!",
         "Ding! Level {level}! I'll update your price tag.",
         "Level {level}. Congratulations. Now go make money.",
+        "Level {level}! Congrats! Your repair bills just leveled up too.",
+        "Ding! Level {level}! You're officially less of a liability!",
+        "Level {level}! I'm raising your rent. It's only fair.",
+        "Level {level}! Bigger monsters, better loot. Same goblin taking a cut.",
+        "Level {level}. Don't let it go to your head. Let it go to your wallet.",
     },
 
     vendor = {
@@ -222,6 +302,11 @@ GC.Lines = {
         "Sell the greys. ALL the greys. Even the sentimental ones.",
         "Ask for a discount. Ask twice. Then cry a little.",
         "Psst. Don't buy anything. Buying is how they get you.",
+        "Remember: they're smiling because they're winning. Smile back. Harder.",
+        "Everything's negotiable. Except my cut.",
+        "If he says 'final price', it isn't. It never is.",
+        "Sell, sell, sell! Bag space is a luxury you can't afford.",
+        "Count your change. Then count it again. I'll count it a third time.",
     },
 
     idle = {
@@ -237,11 +322,20 @@ GC.Lines = {
         "The Venture Co. pays better, you know. Just saying.",
         "My cousin's a bruiser in Booty Bay. Mention my name, get 5% off a beating.",
         "There's gold out there with your name on it. Well, my name. But you carry it.",
+        "You know what this silence needs? A business plan.",
+        "I'm not bored. I'm mentally reorganizing the vault.",
+        "Every second you stand still, a gnome somewhere gets richer. Think about that.",
+        "If you're not looting, you're losing. I made that up. I'm selling it on posters.",
+        "Did you know you can sell air? Neither did the gnome I sold it to.",
+        "They say money can't buy happiness. They never met a goblin with a full vault.",
     },
 
     welcome = {
         "Well, well, well. A new client! Name's Grizzik. I'll be handling your loot. And your money. Mostly your money.",
         "Grizzik's the name, profit's the game. Stick with me and I'll make you... well, I'll make ME rich. You'll watch.",
+        "New client! Grizzik's the name. I handle the loot, the gold and the complaining. You handle the stabbing.",
+        "Ah, a fresh partner! Grizzik, loot consultant. My fee is reasonable. Ish.",
+        "Name's Grizzik. I comment on loot, I judge your choices, and I never, ever give refunds.",
     },
 
     bags_full = {
@@ -253,6 +347,11 @@ GC.Lines = {
         "Full bags? Ever heard of a vendor? A bank? A bigger bag? A second goblin?",
         "Inventory full. Somewhere a goblin accountant just fainted.",
         "You're telling me we can't carry it?! I'll carry it! In my teeth!",
+        "Full bags?! You're turning down free money! Who RAISED you?!",
+        "No room?! Throw out the fish! Nobody needs that many fish!",
+        "Loot left on the ground. A goblin's worst nightmare, and you're living it.",
+        "We're full. I can hear the loot crying. Or maybe that's me.",
+        "Bags full again! I'm getting you a bigger bag for your birthday. You're paying.",
     },
 
     repair = {
@@ -271,6 +370,11 @@ GC.Lines = {
         "{gold}. Did you get your armor fixed or bronzed?",
         "{gold} for repairs. In my day, we just bled and kept the money.",
         "{gold}. Pay it, but make eye contact so he knows we're disappointed.",
+        "{gold}. You know shields go on the outside, right?",
+        "{gold} for repairs. The blacksmith waves at us now. That's how often we come.",
+        "{gold}. I'm starting to think your armor is decorative.",
+        "{gold}! I want it on record that I objected.",
+        "{gold}. Next time, try standing where the monster isn't.",
     },
 
     repair_big = {
@@ -283,6 +387,11 @@ GC.Lines = {
         "{gold}. You know what's free? Not dying. Try it sometime.",
         "{gold}... I'm not crying. Okay, I'm crying. Pay the man.",
         "{gold}!!! That's it, from now on you fight naked. Nobody repairs skin.",
+        "{gold}?! I've bought SHIPS for less! Small, leaky ships, but ships!",
+        "{gold}. Congratulations, you're putting the blacksmith's kids through goblin college.",
+        "{gold}?! Did you repair your armor or build a new one from scratch?",
+        "{gold}. I need a moment. And a loan.",
+        "{gold}! One more fight like that and we're selling the goblin. That's me. Don't sell me.",
     },
 
     catchup = {
@@ -290,17 +399,28 @@ GC.Lines = {
         "Phew, quiet time's over! {count} loots while I zipped it. Highlight: {item}. Low-light: everything else.",
         "Recap: {count} drops, {greys} junk, {gold} in coin. Best thing: {item}. I've seen worse. Rarely.",
         "You know how hard it is for me to stay quiet? {count} loots! Best was {item}. Now I can breathe.",
+        "Back to talking! {count} loots, {greys} junk, best was {item}. I rehearsed that the whole time.",
+        "Longest I've ever kept quiet. {count} drops, and {item} was the best. The rest, we don't discuss.",
+        "Okay, mouth unzipped. {count} loots, {gold} in coin, {item} on top. Very goblin. Not bad.",
+        "I behaved! {count} loots, {greys} of 'em grey, best was {item}. Now let me complain properly.",
     },
 
     catchup_good = {
         "I was being polite, but I'm SCREAMING inside! {item}! While I was quiet! Unbelievable!",
         "Quiet time's over and I've gotta say it: {item}!!! Plus {count} more loots! We're rolling in it!",
         "{count} loots and one of 'em was {item}! I bit my tongue so hard I'm bleeding gold!",
+        "I stayed quiet for {count} loots and one of them was {item}! Do you know how hard that was?!",
+        "{item}!!! I've been holding that in since the fight started!",
+        "Nobody was allowed to talk, so I celebrated in my head. Now OUT LOUD: {item}!",
+        "Silence over! {item}! I'm making up for all the lost screaming!",
     },
 
     catchup_money = {
         "While I was quiet, you made {gold}. I counted. Twice.",
         "{gold} came in while I kept my mouth shut. Silence is golden, friend. Literally.",
+        "{gold} while I kept quiet. Imagine what we'd make if I never talked. Actually, don't.",
+        "Quietly, very quietly, you made {gold}. I approve. Loudly, now.",
+        "{gold}! I heard every coin. Goblin ears. Very expensive goblin ears.",
     },
 
     bribe = {
@@ -313,6 +433,11 @@ GC.Lines = {
         "I was sulking, but this is a very convincing argument. Very shiny.",
         "Okay, okay, I forgive you. For now. Inflation's a thing, remember that.",
         "This changes everything. Well, my mood. Mostly my mood.",
+        "Hmm. Yes. Acceptable. My frown has been purchased.",
+        "Bribery! The oldest and most honest form of business.",
+        "Mood restored. Payment received. No refunds.",
+        "Fine, I'll cheer up. Look. Cheering. Happy? I am. You paid for it.",
+        "A bribe? For me? You shouldn't have. You should've done it sooner.",
     },
 
     bribe_happy = {
@@ -321,6 +446,10 @@ GC.Lines = {
         "You don't have to pay me to be happy. But please continue.",
         "Already smiling, friend. That's a tip now. Thanks for the tip.",
         "Overpaying a happy goblin? You'd make a terrible merchant. I love it.",
+        "Already cheerful, but who am I to turn down free money?",
+        "Bribing a happy goblin? That's not a bribe, that's a donation. I accept donations.",
+        "Paying me to stay happy? A subscription! I love it!",
+        "My mood was fine. My wallet, however, is now delighted.",
     },
 
     poke_milestone = {
@@ -330,6 +459,10 @@ GC.Lines = {
         "{count} pokes. My lawyer says this counts as assault. My lawyer is also me.",
         "{count}! I'm putting your name on the wall. The bad wall. You're '{rank}' now.",
         "Congratulations, {count} pokes! You've unlocked: my eternal resentment.",
+        "{count} pokes. I had a plaque made. It says '{rank}'. It's ugly, like your poking.",
+        "{count}! The Booty Bay bruisers know your face now. Rank: {rank}.",
+        "Poke {count}. I'm not angry. I'm keeping receipts. You're '{rank}' now.",
+        "{count} pokes and counting. New title: {rank}. Wear it with shame.",
     },
 
     poke = {
@@ -346,5 +479,11 @@ GC.Lines = {
         "Poke me one more time and I'm doubling my commission.",
         "Every poke costs a copper. You're bankrupting yourself.",
         "What? WHAT? I'm busy being rich.",
+        "Is this how you treat all your financial advisors?",
+        "Poke accepted. Invoice pending.",
+        "I'm not a button. I'm a businessman.",
+        "You know I bite, right? Gold, mostly. But I bite.",
+        "Mood: {mood}. And dropping. Thanks.",
+        "Careful, that's a very expensive vest.",
     },
 }

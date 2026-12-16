@@ -1,6 +1,6 @@
 # Goblin Commentary
 
-## Unreleased
+## v1.4.2
 
 - Fixed: **Open All** on several auction sale mails showed a bubble for each one in quick succession. Now he waits until you're done and says one line with the total (8 new lines)
 - Fixed: several sales of the same item at the same price, taken from the mail together, paid his cut only once. Each sale counts now

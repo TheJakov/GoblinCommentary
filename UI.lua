@@ -117,7 +117,7 @@ function UI:Init()
         GameTooltip:AddDoubleLine("Epics+", st.epics, 1, 1, 1, 0.64, 0.21, 0.93)
         GameTooltip:AddDoubleLine("Harassment reports filed", st.pokes, 1, 1, 1, 1, 0.5, 0.3)
         GameTooltip:AddDoubleLine(" ", GC:PokeRank(), 1, 1, 1, 0.6, 0.6, 0.6)
-        if st.bestLink then GameTooltip:AddLine("Best: " .. st.bestLink) end
+        if GC:BestLink() then GameTooltip:AddLine("Best: " .. GC:BestLink()) end
         GameTooltip:AddLine("Click to poke. Drag to move. /goblin for options.", 0.5, 0.5, 0.5)
         GameTooltip:Show()
     end)

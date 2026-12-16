@@ -32,7 +32,7 @@ local defaults = {
 local session = { counts = {}, dry = 0, lastCommentAt = 0, lastLine = {}, decks = {}, placeSaid = {}, lastPlaceAt = 0 }
 
 -- What happened while he was keeping quiet, for the catch-up line
-local held = { loots = 0, greys = 0, copper = 0, bestQuality = -1, best = nil }
+local held = { loots = 0, greys = 0, copper = 0, bestQuality = -1, best = nil, bestPrice = 0 }
 
 local QUALITY_MOOD   = { [0] = -3, [1] = -1, [2] = 4, [3] = 12, [4] = 30, [5] = 50, [6] = 50, [7] = 10 }
 local CHANCE         = { [1] = 0, [2] = 0.35, [3] = 1 }
@@ -167,7 +167,7 @@ function GC:CatchUp()
     }
     local category = held.bestQuality >= 3 and "catchup_good" or "catchup"
     if held.loots == 0 then category = "catchup_money" end
-    held.loots, held.greys, held.copper, held.bestQuality, held.best = 0, 0, 0, -1, nil
+    held.loots, held.greys, held.copper, held.bestQuality, held.best, held.bestPrice = 0, 0, 0, -1, nil, 0
     self:Say(category, vars, { hype = category == "catchup_good" })
 end
 
@@ -277,13 +277,67 @@ end
 ----------------------------------------------------------------------
 -- Reactions
 ----------------------------------------------------------------------
+local getItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local function sellPrice(link)
+    if not getItemInfo then return 0 end
+    local price = select(11, getItemInfo(link))
+    return type(price) == "number" and price or 0
+end
+
+-- Best item: the higher quality wins; between two of the same quality, the one
+-- that sells for more (a 7g blue beats a 2g blue)
+local function isBetter(quality, price, bestQuality, bestPrice)
+    if quality ~= bestQuality then return quality > bestQuality end
+    return price > (bestPrice or 0)
+end
+
+-- Saves from before v1.4.1 have a best item but no price for it: look it up once
+function GC:FillBestPrice()
+    local stats = self.db.stats
+    if stats.bestPrice or not stats.bestLink or not Item or not Item.CreateFromItemLink then return end
+    local item = Item:CreateFromItemLink(stats.bestLink)
+    if item:IsItemEmpty() then stats.bestPrice = 0; return end
+    item:ContinueOnItemLoad(function()
+        if not stats.bestPrice then stats.bestPrice = sellPrice(stats.bestLink) end
+    end)
+end
+
+-- /goblin debug best <item>: a test best item, kept apart from the real one and
+-- never saved. While it's set, loot competes with it instead; "off" or /reload ends it.
+function GC:SetTestBest(link)
+    if not link then
+        session.testBest = nil
+        return true
+    end
+    -- an item link, an item ID (2447) or a name the game has seen ("Peacebloom")
+    local _, itemLink, quality = getItemInfo(tonumber(link) or link)
+    if not quality then return false end
+    session.testBest = { quality = quality, link = itemLink, price = sellPrice(itemLink) }
+    return itemLink
+end
+
+-- The best item to show: the test one while it's set, otherwise the real one
+function GC:BestLink()
+    local t = session.testBest
+    if t then return t.link .. " |cff808080(test)|r" end
+    return self.db.stats.bestLink
+end
+
 function GC:React(link, quality, itemID, qty)
     local db, stats = self.db, self.db.stats
     stats.loots = stats.loots + 1
     if quality == 0 then stats.greys = stats.greys + 1 end
     if quality >= 4 then stats.epics = stats.epics + 1 end
-    if quality > stats.bestQuality then
-        stats.bestQuality, stats.bestLink = quality, link
+    local price = sellPrice(link)
+    local test = session.testBest
+    if test then
+        local better = isBetter(quality, price, test.quality, test.price)
+        local was = ("%s (q%d, %s)"):format(test.link, test.quality, formatMoney(test.price))
+        if better then test.quality, test.link, test.price = quality, link, price end
+        self:Debug(("test best: %s (q%d, %s) %s %s"):format(link, quality, formatMoney(price),
+            better and "beats" or "does not beat", was))
+    elseif isBetter(quality, price, stats.bestQuality, stats.bestPrice) then
+        stats.bestQuality, stats.bestLink, stats.bestPrice = quality, link, price
     end
 
     self:AdjustMood(QUALITY_MOOD[quality] or 0)
@@ -293,7 +347,9 @@ function GC:React(link, quality, itemID, qty)
     if self:IsQuiet() then
         held.loots = held.loots + qty
         if quality == 0 then held.greys = held.greys + qty end
-        if quality > held.bestQuality then held.bestQuality, held.best = quality, link end
+        if isBetter(quality, price, held.bestQuality, held.bestPrice) then
+            held.bestQuality, held.best, held.bestPrice = quality, link, price
+        end
         return
     end
 
@@ -333,12 +389,6 @@ end
 
 -- What a vendor pays for one of these (0 if it can't be sold or the client doesn't say)
 -- newer clients (like WoW: Forever) only have it as C_Item.GetItemInfo
-local getItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
-local function sellPrice(link)
-    if not getItemInfo then return 0 end
-    local price = select(11, getItemInfo(link))
-    return type(price) == "number" and price or 0
-end
 
 function GC:OnLoot(link, qty, looted)
     local itemID = tonumber(link:match("item:(%d+)"))
@@ -763,6 +813,7 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
     elseif event == "PLAYER_LOGIN" then
         GC.UI:Init()
         GC.Options:Init()
+        GC:FillBestPrice()
         C_Timer.After(3, function()
             if GC.db.welcomed then
                 GC:Say("greeting")
@@ -890,7 +941,7 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
         local nextName, nextAt = GC:NextRank()
         print_(("His savings: %s (%s, %d%% cut)%s"):format(formatMoney(GC:Savings()), GC:Rank(), GC:CutRate(),
             nextName and ("  Next: %s at %s"):format(nextName, formatMoney(nextAt)) or "  Top rank!"))
-        if s.bestLink then print_("Best ever: " .. s.bestLink) end
+        if GC:BestLink() then print_("Best ever: " .. GC:BestLink()) end
     elseif cmd == "debug" then
         local sub, arg = rest:match("^(%S*)%s*(.-)$")
         if sub == "addsavings" then
@@ -901,11 +952,23 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
             end
             GC:AddSavings(silver * 100)
             print_(("Added %s. His savings: %s (%s)"):format(formatMoney(silver * 100), formatMoney(GC:Savings()), GC:Rank()))
+        elseif sub == "best" then
+            -- the item link keeps its case: take it from the original input
+            local raw = (input or ""):match("^%s*%S+%s+%S+%s*(.-)%s*$") or ""
+            if arg == "off" or arg == "" then
+                GC:SetTestBest(nil)
+                print_("Test best off. Best ever: " .. (GC:BestLink() or "nothing yet"))
+            elseif GC:SetTestBest(raw) then
+                local t = session.testBest
+                print_(("Test best: %s (q%d, %s)."):format(t.link, t.quality, formatMoney(t.price)) .. " Loot something and hover over me. /goblin debug best off to go back.")
+            else
+                print_("Usage: /goblin debug best <item link, item ID or name> | debug best off")
+            end
         elseif sub == "" then
             db.debug = not db.debug
             print_("Debug messages " .. (db.debug and "on: every cut he takes or skips shows in chat." or "off."))
         else
-            print_("/goblin debug (messages on/off) | debug addsavings <silver>")
+            print_("/goblin debug (messages on/off) | debug addsavings <silver> | debug best <item>|off")
         end
     elseif cmd == "where" then
         -- what he sees here, for adding places

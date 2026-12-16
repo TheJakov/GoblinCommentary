@@ -271,7 +271,7 @@ function O:Build()
             "Best drop ever: %s"):format(
             s.loots, s.greys, s.epics, GC.FormatMoney(s.copper), GC:MoodLabel(), db().mood,
             GC.FormatMoney(GC:Savings()), GC:Rank(), GC:CutRate(),
-            s.pokes, GC:PokeRank(), s.bribes, s.bestLink or "|cff808080nothing yet|r"))
+            s.pokes, GC:PokeRank(), s.bribes, GC:BestLink() or "|cff808080nothing yet|r"))
     end
     table.insert(widgets, stats)
 

@@ -1,5 +1,9 @@
 # Goblin Commentary
 
+## Unreleased
+
+- Fixed: your best drop ever only changed for a higher quality, so the first blue you looted stayed your best forever. Now a pricier item of the same quality replaces it (a 7g blue beats a 2g blue), and a higher quality still always wins. Same for the best item in his after-combat recap
+
 ## v1.4.0
 
 Grizzik plays the market.

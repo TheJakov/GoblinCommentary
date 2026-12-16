@@ -6,7 +6,6 @@
 - His rank shows under the mood bar, with a thin gold bar filling up toward the next one (**Show his title** option); hover over him for his savings and the next rank
 - `/goblin stats` and the options panel show his cut; `/goblin demo rankup` plays a rank-up
 - Fixed: "Coin looted" and the money comments only count coin you actually loot. Vendor sales, quest gold and mail ("You gained: ...") no longer count
-- Fixed: item vendor values are read correctly on WoW: Forever
 
 ## v1.2.0
 

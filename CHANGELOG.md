@@ -4,7 +4,7 @@
 
 Grizzik plays the market.
 
-- **Auction reactions**: Grizzik cheers when *"A buyer has been found for your auction"* and mocks auctions that expire. 54 new lines, and they start with a blue **[Auction]** tag so they stand out. Several at once get one line. His cut still comes when you take the gold from the mail
+- **Auction reactions**: Grizzik cheers when *"A buyer has been found for your auction"* and mocks auctions that expire. 48 new lines, and they start with a blue **[Auction]** tag so they stand out. Several at once get one line. His cut still comes when you take the gold from the mail
 - `/goblin demo auction` plays an auction sale
 - He repeats himself less: in every category he goes through all his lines before saying one again
 

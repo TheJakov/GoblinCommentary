@@ -37,6 +37,8 @@ local REACT = {
     repair_big = { A.cry, A.beg }, catchup = { A.laugh, A.question }, catchup_good = { A.cheer, A.dance },
     catchup_money = { A.cheer, A.talk }, bribe = { A.cheer, A.laugh }, bribe_happy = { A.laugh, A.flex },
     place = { A.point, A.wave, A.question },
+    auction_sold = { A.cheer, A.talk }, auction_buyer = { A.cheer, A.applaud }, auction_buyer_many = { A.dance, A.cheer },
+    auction_expired = { A.laugh, A.rude }, auction_expired_many = { A.cry, A.rude },
 }
 
 local function pick(t) return t and t[math.random(#t)] end
@@ -361,13 +363,20 @@ function UI:SetFace(override)
     end
 end
 
+-- Lines about real news (not banter) get a colored tag, so they stand out from his babbling
+local AUCTION_TAG = "|cff0070dd[Auction]|r "
+local TAGS = {
+    auction_buyer = AUCTION_TAG, auction_buyer_many = AUCTION_TAG,
+    auction_expired = AUCTION_TAG, auction_expired_many = AUCTION_TAG, auction_sold = AUCTION_TAG,
+}
+
 function UI:Say(msg, opts)
     if not self.bubble or GC.db.hidden then return end
     opts = opts or {}
     local bubble = self.bubble
 
     if UIFrameFadeRemoveFrame then UIFrameFadeRemoveFrame(bubble) end
-    self.text:SetText(msg)
+    self.text:SetText((TAGS[opts.category] or "") .. msg)
     bubble:SetHeight(self.text:GetStringHeight() + 20)
     bubble:SetAlpha(1)
     bubble:Show()

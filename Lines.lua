@@ -488,14 +488,78 @@ GC.Lines = {
     },
 }
 
+-- "A buyer has been found for your auction of X"; {item} = the item's name (plain text, not a link)
+GC.Lines.auction_buyer = {
+    "Somebody bought your {item}! Go check the mail. Then give me my cut.",
+    "A buyer for your {item}! I didn't think there were that many fools left. I love them all.",
+    "{item}: sold! The money's in the mail. My favourite words.",
+    "Your {item} found a new home. A new, overpaying home.",
+    "Sold your {item}! I knew it was a good price. I told you it was a good price. Did I? I'm saying it now.",
+    "Ka-ching! {item}, gone. Mailbox, now. Chop chop.",
+    "Your {item} sold! See? Patience. And a slightly dishonest price.",
+    "Somebody paid real gold for your {item}. Nobody tell them what it's worth.",
+    "{item}, sold! I'd hug you, but goblins don't hug. We invoice.",
+    "Another {item} sold. You're a natural. A natural what, I'm not sure, but it pays.",
+    "Buyer found for your {item}! Somewhere in Azeroth, a wallet just got lighter. Good.",
+    "{item}: gone, sold, paid. My three favourite words. Well, five. My cut, please.",
+}
+
+-- Several auctions sold in the same moment; {count} = how many, {item} = the first one
+GC.Lines.auction_buyer_many = {
+    "{count} auctions sold at once! It's raining gold! Get to a mailbox!",
+    "{count} sales! {item} and friends! Somebody's having a shopping spree on your behalf.",
+    "{count} buyers at once! Do you hear that? That's the sound of my cut growing.",
+    "{count} auctions sold! This is the best day of my life. Mailbox. Now.",
+    "{count} auctions sold! You're not a player anymore, you're a market.",
+    "{count} buyers lined up! {item} and the rest, all gone. I need to sit down.",
+    "{count} sales in one go! The Trade Princes are watching. Act casual.",
+    "{count} sold at once! Your mailbox is going to need a bigger mailbox.",
+    "{count} auctions, all sold! This is what I call a productive afternoon in Stormwind.",
+    "{count} sales! Don't spend it all in one place. Spend it on me.",
+}
+
+-- "Your auction of X has expired"; {item} = the item's name
+GC.Lines.auction_expired = {
+    "Nobody wanted your {item}. Can't say I blame them.",
+    "Your {item} came back unsold. Lower the price. Or better, raise it and call it rare.",
+    "{item} expired. The auction house said no. Politely, through the mail.",
+    "Unsold {item}, back in the mail. You paid the deposit for nothing. I can feel it in my wallet.",
+    "Your {item} is coming home. Nobody's buying. Have you tried, I don't know, a better item?",
+    "Your {item} is back. Again. It's starting to feel like family.",
+    "{item} didn't sell. Maybe the problem isn't the price. Maybe it's the {item}.",
+    "Expired: {item}. The market has spoken, and it said no thanks.",
+    "Nobody bit on your {item}. Relist it. Smile more. It helps, trust me.",
+    "{item}, unsold. Forty-eight hours of hope, wasted. Well, twenty-four. Whatever you picked.",
+    "Your {item} came back. Have you considered vendoring it and lying about it?",
+}
+
+-- Several auctions expired at once; {count} = how many
+GC.Lines.auction_expired_many = {
+    "{count} auctions expired at once. That's not a business, that's a hobby.",
+    "{count} things nobody wanted, all back in your mail. Impressive, in a sad way.",
+    "{count} expired auctions. I've seen better sales at a Kobold garage sale.",
+    "{count} expired. You're not selling, you're just renting shelf space.",
+    "{count} auctions back in the mail. The auction house is returning to sender. Loudly.",
+    "{count} unsold items. I'm not mad. I'm just disappointed. Also mad.",
+    "{count} expired at once. Somewhere, a goblin auctioneer is laughing at us.",
+    "{count} auctions, zero buyers. Bold strategy. Let's not repeat it.",
+    "{count} things came back. Lower the prices, friend. Lower. Lower. There.",
+}
+
 -- Taking the gold from an auction house sale out of the mail; {gold} = what you got
 GC.Lines.auction_sold = {
-    "Your auction sold! {gold}. Ten percent for me, as agreed. We didn't agree. Ten percent.",
+    "Your auction sold! {gold}. My cut, as agreed. We didn't agree. My cut.",
     "{gold} from the auction house! Somebody actually bought that. I love this economy.",
     "Sold! {gold}. The auction house took its cut, now I take mine. That's how business works.",
     "{gold}. You sold something for real money. I'm almost proud. My cut, please.",
     "Auction money! {gold}. Somewhere, a buyer is regretting everything.",
     "{gold} in the mail. The best kind of mail. The only kind of mail, really.",
+    "{gold} out of the mailbox and into your bags. Well, most of it. Minus my cut.",
+    "Auction gold! {gold}! Smell that? That's the smell of commerce.",
+    "{gold}. The auction house paid up. Now pay up to me.",
+    "{gold} collected! Keep listing, keep selling, keep me in the lifestyle I deserve.",
+    "Look at you, collecting {gold} like a real goblin. I'm getting a bit emotional.",
+    "{gold} from the auction house. Not bad for a few clicks in Stormwind.",
 }
 
 -- Rank-ups: his pretend cut of your loot pushed him to a new rank, with a raise (Core.lua RANKS)

@@ -29,7 +29,7 @@ local defaults = {
 }
 
 -- Per-session state (not saved)
-local session = { counts = {}, dry = 0, lastCommentAt = 0, lastLine = {}, placeSaid = {}, lastPlaceAt = 0 }
+local session = { counts = {}, dry = 0, lastCommentAt = 0, lastLine = {}, decks = {}, placeSaid = {}, lastPlaceAt = 0 }
 
 -- What happened while he was keeping quiet, for the catch-up line
 local held = { loots = 0, greys = 0, copper = 0, bestQuality = -1, best = nil }
@@ -171,15 +171,34 @@ function GC:CatchUp()
     self:Say(category, vars, { hype = category == "catchup_good" })
 end
 
+-- A shuffled deck per category: every line is said once before any repeats,
+-- and a new deck never starts with the line that ended the last one.
+function GC:DrawLine(category, size)
+    if size == 1 then return 1 end
+    local deck = session.decks[category]
+    if not deck or #deck == 0 or deck.size ~= size then
+        deck = { size = size }
+        for i = 1, size do deck[i] = i end
+        for i = size, 2, -1 do
+            local j = math.random(i)
+            deck[i], deck[j] = deck[j], deck[i]
+        end
+        -- cards are drawn from the end; don't open with the line just said
+        if deck[size] == session.lastLine[category] then deck[size], deck[1] = deck[1], deck[size] end
+        session.decks[category] = deck
+    end
+    local idx = table.remove(deck)
+    session.lastLine[category] = idx
+    return idx
+end
+
 function GC:Say(category, vars, opts)
     if self.db.muted then return end
     if self:IsQuiet() and not (opts and opts.force) then return end
     local pool = self.Lines[category]
     if not pool or #pool == 0 then return end
 
-    local idx
-    repeat idx = math.random(#pool) until #pool == 1 or idx ~= session.lastLine[category]
-    session.lastLine[category] = idx
+    local idx = self:DrawLine(category, #pool)
 
     vars = vars or {}
     vars.name = vars.name or UnitName("player")
@@ -469,6 +488,59 @@ end
 if TakeInboxMoney then hooksecurefunc("TakeInboxMoney", onTakeMail) end
 if AutoLootMailItem then hooksecurefunc("AutoLootMailItem", onTakeMail) end
 
+-- An auction sold or expired. No cut here: the gold isn't yours until you
+-- take it out of the mail (onTakeMail above).
+-- Newer clients (WoW: Forever included) send an auction event and print the chat line
+-- themselves; older ones send a plain system message. Both are heard, and whichever
+-- arrives first is the one used from then on, so a sale never counts twice.
+local AUCTION_SOLD = toPattern(ERR_AUCTION_SOLD_S) or "^A buyer has been found for your auction of (.+)%.$"
+local AUCTION_EXPIRED = toPattern(ERR_AUCTION_EXPIRED_S) or "^Your auction of (.+) has expired%.$"
+local AUCTION_BATCH = 2 -- several auctions often sell in the same moment: one line for all of them
+local AHN = Enum and Enum.AuctionHouseNotification or {}
+local NOTE_SOLD, NOTE_EXPIRED = AHN.AuctionSold or 4, AHN.AuctionExpired or 5
+
+function GC:OnSystemMessage(msg)
+    local item = msg:match(AUCTION_SOLD)
+    if item then return self:OnAuction("sold", item, "system") end
+    item = msg:match(AUCTION_EXPIRED)
+    if item then return self:OnAuction("expired", item, "system") end
+end
+
+function GC:OnAuctionNotification(note, item, source)
+    self:Debug(("auction notification %s (%s)"):format(tostring(note), tostring(item)))
+    if note == NOTE_SOLD then
+        self:OnAuction("sold", item, source)
+    elseif note == NOTE_EXPIRED then
+        self:OnAuction("expired", item, source)
+    end
+end
+
+function GC:OnAuction(kind, item, source)
+    session.auctionSource = session.auctionSource or source
+    if session.auctionSource ~= source then return end
+    item = (type(item) == "string" and item ~= "") and item or "stuff"
+    self:Debug(kind == "sold" and ("auction sold: %s (no cut yet, it comes when you take the gold from the mail)"):format(item)
+        or ("auction expired: %s"):format(item))
+    local batch = session.auctionBatch
+    if batch and batch.kind == kind then
+        batch.count = batch.count + 1
+        return
+    end
+    batch = { kind = kind, item = item, count = 1 }
+    session.auctionBatch = batch
+    C_Timer.After(AUCTION_BATCH, function()
+        if session.auctionBatch == batch then session.auctionBatch = nil end
+        local many = batch.count > 1
+        if kind == "sold" then
+            self:AdjustMood(many and 4 or 2)
+            self:Say(many and "auction_buyer_many" or "auction_buyer", { item = batch.item, count = batch.count })
+        else
+            self:AdjustMood(many and -3 or -1)
+            self:Say(many and "auction_expired_many" or "auction_expired", { item = batch.item, count = batch.count })
+        end
+    end)
+end
+
 -- The big moment; waits for combat or a dungeon to be over (CatchUp calls it again)
 function GC:AnnounceRank()
     if not session.pendingRank or self:IsQuiet() then return end
@@ -547,6 +619,7 @@ local DEMO = {
     { "repair",    52,  "repair",    nil, { gold = 370000 } },
     { "gold",      75,  "money_big", nil, { gold = 1234567 }, { hype = true, jackpot = true } },
     { "rankup",    80,  "rank_4",    nil, nil, { hype = true, jackpot = true } },
+    { "auction",   70,  "auction_buyer", nil, { item = "Mageweave Cloth" } },
     { "epic",      92,  "epic",      4,   nil, { hype = true, jackpot = true } },
     { "legendary", 100, "legendary", 5,   nil, { hype = true, jackpot = true } },
 }
@@ -585,7 +658,7 @@ function GC:DemoStep(step)
         local vars = {}
         for k, v in pairs(extra or {}) do vars[k] = v end
         if vars.gold then vars.gold = formatMoney(vars.gold) end
-        vars.item = link
+        vars.item = link or vars.item
         local o = { force = true, forceEmote = true }
         for k, v in pairs(opts or {}) do o[k] = v end
         if category == "grey" then o.grey = true end
@@ -594,7 +667,7 @@ function GC:DemoStep(step)
 end
 
 -- /goblin demo          -> the whole show
--- /goblin demo epic     -> just one step (grey, drought, repair, gold, epic, legendary)
+-- /goblin demo epic     -> just one step (grey, drought, repair, gold, rankup, auction, epic, legendary)
 function GC:Demo(which)
     local print_ = function(msg) print("|cff33ff99Goblin:|r " .. msg) end
     if self.db.muted then return print_("I'm muted. /goblin unmute first, then I'll put on a show.") end
@@ -667,6 +740,11 @@ f:RegisterEvent("ADDON_LOADED")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("CHAT_MSG_LOOT")
 f:RegisterEvent("CHAT_MSG_MONEY")
+f:RegisterEvent("CHAT_MSG_SYSTEM")
+-- auction events exist only on newer clients; registering an unknown one is an error
+for _, e in ipairs({ "AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION", "AUCTION_HOUSE_SHOW_NOTIFICATION" }) do
+    pcall(f.RegisterEvent, f, e)
+end
 f:RegisterEvent("PLAYER_DEAD")
 f:RegisterEvent("PLAYER_LEVEL_UP")
 f:RegisterEvent("MERCHANT_SHOW")
@@ -715,6 +793,12 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
         if type(arg1) ~= "string" then return end
         if not isLootMoney(arg1) then return GC:Debug("money message, not loot (vendor, quest or mail), no cut") end
         GC:OnMoney(parseMoney(arg1))
+    elseif event == "CHAT_MSG_SYSTEM" then
+        if type(arg1) == "string" then GC:OnSystemMessage(arg1) end
+    elseif event == "AUCTION_HOUSE_SHOW_FORMATTED_NOTIFICATION" then
+        GC:OnAuctionNotification(arg1, arg2, "formatted")
+    elseif event == "AUCTION_HOUSE_SHOW_NOTIFICATION" then
+        GC:OnAuctionNotification(arg1, nil, "plain")
     elseif event == "PLAYER_DEAD" then
         GC:AdjustMood(-8)
         if GC.db.reactDeathLevel then GC:Say("death") end

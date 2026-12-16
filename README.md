@@ -45,7 +45,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 
 ## Features
 
-- **Live loot commentary**: a speech bubble reacts to every item and coin you loot, with 870 lines across every quality tier and place.
+- **Live loot commentary**: a speech bubble reacts to every item and coin you loot, with 920 lines across every quality tier and place.
 - **Knows when to shut up**: quiet during combat and in dungeons and raids by default, then one catch-up line summing up what you looted.
 - **Mood system**: good loot cheers him up, junk and deaths drag him down, and he drifts back to neutral over time.
   `Despairing → Grumpy → Content → Giddy → Ecstatic`
@@ -58,6 +58,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
   - **Repair bills**: your actual repair cost, roasted
   - **Full bags**: pure goblin panic when loot gets left behind
   - **Deaths, level-ups and vendor visits**
+  - **Auctions**: cheers when one sells (*"Ka-ching! Mageweave Cloth, gone. Mailbox, now."*) and mocks the ones that expire
   - **Places**: a line when you arrive in a goblin town, a capital, any classic zone, or any classic dungeon or raid (*"The Deadmines? My cousin works here. Don't kill him. Okay, kill him, he owes me money."*)
   - **Idle remarks**: the odd unprompted aside when things are quiet
 - **Grizzik's cut**: he pockets a pretend cut (10% and rising) of what you loot and sell on the auction house, and climbs eight ranks as his savings grow. See [Grizzik's career](#grizziks-career).
@@ -116,7 +117,7 @@ Grizzik starts in the top-left corner of the screen. Drag the frame wherever you
 | `/goblin stats` | Print lifetime stats to chat |
 | `/goblin test` | Say a random line |
 | `/goblin where` | Show the zone, subzone and instance ID he sees, and whether he knows the place |
-| `/goblin demo [step]` | Play a short show with real items (grey, drought, repair, gold, rankup, epic, legendary). Great for screenshots; stats aren't affected |
+| `/goblin demo [step]` | Play a short show with real items (grey, drought, repair, gold, rankup, auction, epic, legendary). Great for screenshots; stats aren't affected |
 | `/goblin bribe` | Bribe him: mood back to Content (he keeps it if he's already happy) |
 | `/goblin model [id]` | Use a different goblin display ID; no argument restores the default |
 | `/goblin 2d` | Use the 2D faces instead of the 3D model |

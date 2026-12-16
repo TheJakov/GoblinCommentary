@@ -187,7 +187,7 @@ luacheck .
 ```
 
 ### Debug messages
-`/goblin debug` turns on grey "Goblin debug:" lines in chat for every cut he takes or skips, with the amount, his rate and the reason. Run it again to turn it off. To see Lua errors too, use `/console scriptErrors 1`.
+`/goblin debug` turns on grey "Goblin debug:" lines in chat for every cut he takes or skips, with the amount, his rate and the reason. Run it again to turn it off. `/goblin debug addsavings 50` puts 50 silver straight into his savings (whole silver only), to test rank-ups without farming; it changes your real saved stats. To see Lua errors too, use `/console scriptErrors 1`.
 
 ### Adding lines
 Everything he says lives in [`Lines.lua`](Lines.lua), grouped by category. Lines can use these placeholders:

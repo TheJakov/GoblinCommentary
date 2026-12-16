@@ -427,6 +427,19 @@ function GC:TakeCut(copper, source)
     st.cut = st.cut + copper * rate
     self:Debug(("%s worth %s: took %s (%d%%), savings %s"):format(source or "?", formatMoney(copper),
         formatMoney(math.floor(copper * rate + 0.5)), math.floor(rate * 100 + 0.5), formatMoney(self:Savings())))
+    self:CheckRank()
+end
+
+-- Straight into his savings, no rate (for /goblin debug addsavings)
+function GC:AddSavings(copper)
+    local st = self.db.stats
+    st.cut = st.cut + copper
+    self:Debug(("added %s to his savings, savings %s"):format(formatMoney(copper), formatMoney(self:Savings())))
+    self:CheckRank()
+end
+
+function GC:CheckRank()
+    local st = self.db.stats
     local idx = rankFor(st.cut)
     if idx > st.rank then
         st.rank = idx
@@ -795,8 +808,21 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
             nextName and ("  Next: %s at %s"):format(nextName, formatMoney(nextAt)) or "  Top rank!"))
         if s.bestLink then print_("Best ever: " .. s.bestLink) end
     elseif cmd == "debug" then
-        db.debug = not db.debug
-        print_("Debug messages " .. (db.debug and "on: every cut he takes or skips shows in chat." or "off."))
+        local sub, arg = rest:match("^(%S*)%s*(.-)$")
+        if sub == "addsavings" then
+            -- /goblin debug addsavings 50  -> 50 silver straight into his savings
+            local silver = tonumber(arg)
+            if not silver or silver <= 0 or silver % 1 ~= 0 then
+                return print_("Usage: /goblin debug addsavings <silver>, a whole number, e.g. 50")
+            end
+            GC:AddSavings(silver * 100)
+            print_(("Added %s. His savings: %s (%s)"):format(formatMoney(silver * 100), formatMoney(GC:Savings()), GC:Rank()))
+        elseif sub == "" then
+            db.debug = not db.debug
+            print_("Debug messages " .. (db.debug and "on: every cut he takes or skips shows in chat." or "off."))
+        else
+            print_("/goblin debug (messages on/off) | debug addsavings <silver>")
+        end
     elseif cmd == "where" then
         -- what he sees here, for adding places
         local key = GC:FindPlace()

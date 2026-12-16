@@ -188,7 +188,7 @@ luacheck .
 ```
 
 ### Debug messages
-`/goblin debug` turns on grey "Goblin debug:" lines in chat for every cut he takes or skips, with the amount, his rate and the reason. Run it again to turn it off. `/goblin debug addsavings 50` puts 50 silver straight into his savings (whole silver only), to test rank-ups without farming; it changes your real saved stats. `/goblin debug best <shift-click an item>` sets a test best item, kept apart from your real one and never saved, so you can check which loot replaces it; `/goblin debug best off` (or `/reload`) goes back to your real best. To see Lua errors too, use `/console scriptErrors 1`.
+`/goblin debug` turns on grey "Goblin debug:" lines in chat for every cut he takes or skips, with the amount, his rate and the reason. Run it again to turn it off. `/goblin debug addsavings 50` puts 50 silver straight into his savings (whole silver only), to test rank-ups without farming; it changes your real saved stats. `/goblin debug best <shift-click an item>` sets a test best item, kept apart from your real one and never saved, so you can check which loot replaces it; `/goblin debug best off` (or `/reload`) goes back to your real best. `/goblin debug mail 3` pretends Open All took 3 auction sale mails (add `same` for three sales of the same item at the same price), to check that each one counts and that he says one line at the end; his savings don't change. To see Lua errors too, use `/console scriptErrors 1`.
 
 ### Adding lines
 Everything he says lives in [`Lines.lua`](Lines.lua), grouped by category. Lines can use these placeholders:

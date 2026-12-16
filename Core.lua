@@ -513,27 +513,81 @@ function GC:CheckRank()
     if idx > st.rank then
         st.rank = idx
         session.pendingRank = true
-        -- let the loot line have its moment first
-        C_Timer.After(3, function() self:AnnounceRank() end)
+        -- let the loot line have its moment first; while mails are still coming in,
+        -- the mail summary announces it after its own line
+        if not session.mailBatch then C_Timer.After(3, function() self:AnnounceRank() end) end
     end
     if self.UI then self.UI:UpdateTitle() end -- the gold bar fills a little
 end
 
 -- Auction house sales: gold taken out of a mail the game marks as a sale invoice.
 -- Only "seller" invoices count, so gold mailed between alts or friends never does.
+local MAIL_BATCH = 3 -- Open All takes one mail after another: one line once it's done
+
+-- One sale mail: { sender, subject, item, buyer, count, money }. A fake one
+-- (/goblin debug mail) goes through the same checks but never touches his savings.
+function GC:OnSaleMail(mail, fake)
+    -- the same mail can be taken through both mail functions, so count it once; the buyer
+    -- and stack size keep apart two sales of the same item at the same price
+    local key = ("%s|%s|%s|%s|%s|%d"):format(tostring(mail.sender), tostring(mail.subject), tostring(mail.item),
+        tostring(mail.buyer), tostring(mail.count), mail.money)
+    session.mailSeen = session.mailSeen or {}
+    if GetTime() - (session.mailSeen[key] or -100) < 3 then return self:Debug("same mail again, already counted") end
+    session.mailSeen[key] = GetTime()
+    if fake then
+        print(("|cff33ff99Goblin:|r fake mail: %s x%s sold to %s for %s (would pay him %s)"):format(
+            tostring(mail.item), tostring(mail.count), tostring(mail.buyer), formatMoney(mail.money),
+            formatMoney(math.floor(mail.money * RANKS[self.db.stats.rank][3] + 0.5))))
+    end
+    -- one line for the whole pile: wait until no mail has come in for a moment
+    local batch = session.mailBatch or { count = 0, money = 0 }
+    session.mailBatch = batch
+    if not fake then
+        self:Debug(("sale mail: %s x%s, buyer %s"):format(tostring(mail.item), tostring(mail.count), tostring(mail.buyer)))
+        self:TakeCut(mail.money, "auction sale")
+    end
+    batch.count, batch.money = batch.count + 1, batch.money + mail.money
+    local token = {}
+    batch.token = token
+    C_Timer.After(MAIL_BATCH, function()
+        if batch.token ~= token then return end -- another mail came in; its timer will speak
+        session.mailBatch = nil
+        local many = batch.count > 1
+        if not fake then self:AdjustMood(many and 6 or 3) end
+        self:Say(many and "auction_sold_many" or "auction_sold", { gold = formatMoney(batch.money), count = batch.count })
+        -- a rank-up during the pile waited for this line
+        if session.pendingRank then C_Timer.After(4, function() self:AnnounceRank() end) end
+    end)
+end
+
 local function onTakeMail(index)
     if not GC.db or not GetInboxInvoiceInfo or not GetInboxHeaderInfo then return end
-    if GetInboxInvoiceInfo(index) ~= "seller" then return GC:Debug("mail taken: not an auction sale, no cut") end
+    local invoiceType, itemName, buyer, _, _, _, _, _, _, count = GetInboxInvoiceInfo(index)
+    if invoiceType ~= "seller" then return GC:Debug("mail taken: not an auction sale, no cut") end
     local _, _, sender, subject, money = GetInboxHeaderInfo(index)
     if type(money) ~= "number" or money <= 0 then return end
-    -- taking a mail can go through both functions below; count each mail once
-    local key = ("%s|%s|%d"):format(tostring(sender), tostring(subject), money)
-    session.mailSeen = session.mailSeen or {}
-    if GetTime() - (session.mailSeen[key] or -100) < 10 then return end
-    session.mailSeen[key] = GetTime()
-    GC:TakeCut(money, "auction sale")
-    GC:AdjustMood(3)
-    GC:Say("auction_sold", { gold = formatMoney(money) })
+    GC:OnSaleMail({ sender = sender, subject = subject, item = itemName, buyer = buyer, count = count, money = money })
+end
+
+-- /goblin debug mail 3 [same]: pretend Open All took that many sale mails, 0.6s apart
+local FAKE_SALES = {
+    { "Mageweave Cloth", 20, 50000 }, { "Purple Lotus", 5, 30000 }, { "Oil of Immolation", 1, 12000 },
+    { "Thick Leather", 10, 24000 }, { "Arcanite Bar", 1, 180000 }, { "Black Lotus", 1, 130000 },
+    { "Rugged Leather", 20, 44000 }, { "Dreamfoil", 10, 36000 }, { "Elixir of the Mongoose", 5, 75000 },
+    { "Runecloth", 20, 38000 },
+}
+local FAKE_BUYERS = { "Ann", "Bob", "Cid", "Dee", "Eve", "Fay", "Gus", "Hal", "Ivy", "Jo" }
+
+function GC:FakeMail(n, same)
+    for i = 1, n do
+        local sale = FAKE_SALES[same and 1 or i]
+        local mail = { sender = "Auction House", subject = "Auction successful: " .. sale[1], item = sale[1],
+            buyer = FAKE_BUYERS[i], count = sale[2], money = sale[3] }
+        C_Timer.After((i - 1) * 0.6, function()
+            self:OnSaleMail(mail, true)
+            if i == 1 then self:OnSaleMail(mail, true) end -- a double call, which must not count
+        end)
+    end
 end
 if TakeInboxMoney then hooksecurefunc("TakeInboxMoney", onTakeMail) end
 if AutoLootMailItem then hooksecurefunc("AutoLootMailItem", onTakeMail) end
@@ -952,6 +1006,14 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
             end
             GC:AddSavings(silver * 100)
             print_(("Added %s. His savings: %s (%s)"):format(formatMoney(silver * 100), formatMoney(GC:Savings()), GC:Rank()))
+        elseif sub == "mail" then
+            local n, mode = arg:match("^(%d+)%s*(%a*)$")
+            n = tonumber(n)
+            if not n or n < 1 or n > 10 or (mode ~= "" and mode ~= "same") then
+                return print_("Usage: /goblin debug mail <1-10> [same]. Fake auction sale mails; his savings don't change")
+            end
+            if not db.debug then db.debug = true; print_("Debug messages on.") end
+            GC:FakeMail(n, mode == "same")
         elseif sub == "best" then
             -- the item link keeps its case: take it from the original input
             local raw = (input or ""):match("^%s*%S+%s+%S+%s*(.-)%s*$") or ""
@@ -968,7 +1030,7 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
             db.debug = not db.debug
             print_("Debug messages " .. (db.debug and "on: every cut he takes or skips shows in chat." or "off."))
         else
-            print_("/goblin debug (messages on/off) | debug addsavings <silver> | debug best <item>|off")
+            print_("/goblin debug (messages on/off) | debug addsavings <silver> | debug best <item>|off | debug mail <1-10> [same]")
         end
     elseif cmd == "where" then
         -- what he sees here, for adding places

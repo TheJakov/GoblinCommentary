@@ -39,6 +39,7 @@ local REACT = {
     place = { A.point, A.wave, A.question },
     auction_sold = { A.cheer, A.talk }, auction_buyer = { A.cheer, A.applaud }, auction_buyer_many = { A.dance, A.cheer },
     auction_expired = { A.laugh, A.rude }, auction_expired_many = { A.cry, A.rude },
+    auction_sold_many = { A.dance, A.cheer },
 }
 
 local function pick(t) return t and t[math.random(#t)] end
@@ -367,7 +368,7 @@ end
 local AUCTION_TAG = "|cff0070dd[Auction]|r "
 local TAGS = {
     auction_buyer = AUCTION_TAG, auction_buyer_many = AUCTION_TAG,
-    auction_expired = AUCTION_TAG, auction_expired_many = AUCTION_TAG, auction_sold = AUCTION_TAG,
+    auction_expired = AUCTION_TAG, auction_expired_many = AUCTION_TAG, auction_sold = AUCTION_TAG, auction_sold_many = AUCTION_TAG,
 }
 
 function UI:Say(msg, opts)

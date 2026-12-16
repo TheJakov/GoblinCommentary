@@ -1,5 +1,10 @@
 # Goblin Commentary
 
+## Unreleased
+
+- Fixed: **Open All** on several auction sale mails showed a bubble for each one in quick succession. Now he waits until you're done and says one line with the total (8 new lines)
+- Fixed: several sales of the same item at the same price, taken from the mail together, paid his cut only once. Each sale counts now
+
 ## v1.4.1
 
 - Fixed: your best drop ever only changed for a higher quality, so the first blue you looted stayed your best forever. Now a pricier item of the same quality replaces it (a 7g blue beats a 2g blue), and a higher quality still always wins. Same for the best item in his after-combat recap

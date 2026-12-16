@@ -562,6 +562,18 @@ GC.Lines.auction_sold = {
     "{gold} from the auction house. Not bad for a few clicks in Stormwind.",
 }
 
+-- Several auction sale mails taken in one go (Open All); {count} = how many, {gold} = all of it together
+GC.Lines.auction_sold_many = {
+    "{count} auction mails, {gold} in total! Now that's a mailbox worth opening.",
+    "{gold} from {count} sales! Open All is my favourite button. Don't tell the other buttons.",
+    "{count} envelopes, {gold}! I'll be in my office. Counting. My cut, mostly.",
+    "{gold} in one sweep! {count} sales! You're running a business now. Act like it. Pay me.",
+    "{count} auctions paid out, {gold} total. The postman deserves a tip. I deserve a bigger one.",
+    "{gold}! {count} mails! I haven't been this happy since the Booty Bay tax audit got lost at sea.",
+    "{count} sales, {gold}. The mailbox is empty and your bags are heavy. Perfect day.",
+    "Open All! {count} times money! {gold}! Do it again! Oh, it's empty. Sell more stuff.",
+}
+
 -- Rank-ups: his pretend cut of your loot pushed him to a new rank, with a raise (Core.lua RANKS)
 GC.Lines.rank_2 = {
     "Street Hustler! And my rate goes up to eleven percent. Hustlers gotta hustle.",

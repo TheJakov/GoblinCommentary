@@ -103,6 +103,13 @@ function UI:Init()
         GameTooltip:SetOwner(s, "ANCHOR_BOTTOM")
         GameTooltip:AddLine("Grizzik the Loot Goblin", 1, 0.82, 0)
         GameTooltip:AddDoubleLine("Mood", ("%s (%d)"):format(GC:MoodLabel(), GC.db.mood), 1, 1, 1, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Rank", GC:Rank(), 1, 1, 1, 1, 0.82, 0)
+        GameTooltip:AddDoubleLine("His cut", GC:CutRate() .. "%" .. (GC:NextRank() and "" or ", non-negotiable"), 1, 1, 1, 1, 1, 1)
+        GameTooltip:AddDoubleLine("His savings", GC.FormatMoney(GC:Savings()), 1, 1, 1, 1, 1, 1)
+        local nextName, nextAt = GC:NextRank()
+        if nextName then
+            GameTooltip:AddDoubleLine("Next: " .. nextName, GC.FormatMoney(nextAt), 0.6, 0.6, 0.6, 0.6, 0.6, 0.6)
+        end
         GameTooltip:AddDoubleLine("Loots seen", st.loots, 1, 1, 1, 1, 1, 1)
         GameTooltip:AddDoubleLine("Greys suffered", st.greys, 1, 1, 1, 0.6, 0.6, 0.6)
         GameTooltip:AddDoubleLine("Epics+", st.epics, 1, 1, 1, 0.64, 0.21, 0.93)
@@ -142,8 +149,8 @@ function UI:Init()
 
     -- name
     local name = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    name:SetPoint("TOPLEFT", f, "TOPLEFT", 90, -12)
     name:SetText("Grizzik")
+    self.name = name
 
     local moodText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     moodText:SetPoint("LEFT", name, "RIGHT", 6, 0)
@@ -152,13 +159,28 @@ function UI:Init()
     -- mood bar
     local bar = CreateFrame("StatusBar", nil, f)
     bar:SetSize(108, 12)
-    bar:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 90, 14)
     bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
     bar:SetMinMaxValues(0, 100)
     local bg = bar:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0, 0, 0, 0.6)
     self.bar = bar
+
+    -- savings toward his next rank: a thin gold bar under the mood bar, with his title below it
+    local cutBar = CreateFrame("StatusBar", nil, f)
+    cutBar:SetSize(108, 4)
+    cutBar:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -2)
+    cutBar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
+    cutBar:SetStatusBarColor(1, 0.82, 0)
+    cutBar:SetMinMaxValues(0, 1)
+    local cutBg = cutBar:CreateTexture(nil, "BACKGROUND")
+    cutBg:SetAllPoints()
+    cutBg:SetColorTexture(0, 0, 0, 0.6)
+    self.cutBar = cutBar
+
+    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    title:SetPoint("TOPLEFT", cutBar, "BOTTOMLEFT", 0, -2)
+    self.title = title
 
     -- speech bubble
     local bubble = CreateFrame("Frame", nil, f, "BackdropTemplate")
@@ -186,6 +208,7 @@ function UI:Init()
     self:ResetPosition()
     self:LoadGoblin(1)
     self:UpdateMood()
+    self:UpdateTitle()
     self:Refresh()
 
     -- when the emote window comes round he does something by himself, depending on mood
@@ -306,6 +329,26 @@ function UI:UpdateMood()
     self.moodText:SetText(GC:MoodLabel())
     self.moodText:SetTextColor(r, g, b)
     self:SetFace()
+end
+
+-- Same panel height either way: with the title shown, name and mood bar move up to make room
+function UI:UpdateTitle()
+    if not self.title then return end
+    local show = GC.db.showTitle
+    self.name:ClearAllPoints()
+    self.name:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 90, show and -9 or -12)
+    self.bar:ClearAllPoints()
+    self.bar:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 90, show and -26 or -40)
+    self.title:SetText(GC:Rank())
+    self.title:SetShown(show)
+    self.cutBar:SetShown(show)
+    local nextName, nextAt = GC:NextRank()
+    if nextName then
+        local from = GC:RankFloor()
+        self.cutBar:SetValue((GC.db.stats.cut - from) / (nextAt - from))
+    else
+        self.cutBar:SetValue(1)
+    end
 end
 
 -- Face follows the mood label unless an override (e.g. "jackpot") is given

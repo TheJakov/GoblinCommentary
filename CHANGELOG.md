@@ -1,5 +1,13 @@
 # Goblin Commentary
 
+## Unreleased
+
+- **Grizzik's cut**: he keeps a pretend cut of the coin and vendor value of everything you loot, and of your auction house sales when you collect the gold from the mail. Crafted items, quest rewards, purchases and gold mailed between characters don't count. Nothing leaves your bags. As his savings grow he climbs eight ranks, from *Unpaid Intern* to *Trade Prince*, with a celebration and a raise at every rank-up (10% up to 20%). Everyone starts at zero.
+- His rank shows under the mood bar, with a thin gold bar filling up toward the next one (**Show his title** option); hover over him for his savings and the next rank
+- `/goblin stats` and the options panel show his cut; `/goblin demo rankup` plays a rank-up
+- Fixed: "Coin looted" and the money comments only count coin you actually loot. Vendor sales, quest gold and mail ("You gained: ...") no longer count
+- Fixed: item vendor values are read correctly on WoW: Forever
+
 ## v1.2.0
 
 Grizzik knows where you are.

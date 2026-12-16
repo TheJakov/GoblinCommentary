@@ -23,7 +23,9 @@ local defaults = {
     camDist = 2.9,
     nudge = { 0, 0 },
     bubbleTime = 1,         -- multiplier on how long the bubble stays up
-    stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil, pokes = 0, bribes = 0 },
+    showTitle = true,       -- his rank under the mood bar
+    stats = { loots = 0, greys = 0, epics = 0, copper = 0, bestQuality = -1, bestLink = nil, pokes = 0, bribes = 0,
+              cut = 0, rank = 1 },  -- cut: his pretend savings in copper (may be fractional)
 }
 
 -- Per-session state (not saved)
@@ -62,13 +64,15 @@ local function toPattern(fmt)
 end
 
 -- multiple-count variants first so "x5" isn't swallowed by the single version
+-- looted = real loot ("You receive loot"); pushed (quest rewards, purchases) and created
+-- (crafting) still get comments, but don't pay Grizzik's cut
 local LOOT_PATTERNS = {}
 for _, name in ipairs({
     "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_PUSHED_SELF_MULTIPLE", "LOOT_ITEM_CREATED_SELF_MULTIPLE",
     "LOOT_ITEM_SELF", "LOOT_ITEM_PUSHED_SELF", "LOOT_ITEM_CREATED_SELF",
 }) do
     local pat = toPattern(_G[name])
-    if pat then table.insert(LOOT_PATTERNS, pat) end
+    if pat then table.insert(LOOT_PATTERNS, { pat, name:find("^LOOT_ITEM_SELF") ~= nil }) end
 end
 
 local MONEY_PATTERNS = {
@@ -77,11 +81,30 @@ local MONEY_PATTERNS = {
     { toPattern(COPPER_AMOUNT) and toPattern(COPPER_AMOUNT):sub(2, -2) or "(%d+) Copper", 1 },
 }
 
+-- returns link, quantity, and whether it was real loot
 local function parseLoot(msg)
-    for _, pat in ipairs(LOOT_PATTERNS) do
-        local link, qty = msg:match(pat)
-        if link and link:find("|H") then return link, tonumber(qty) or 1 end
+    for _, lp in ipairs(LOOT_PATTERNS) do
+        local link, qty = msg:match(lp[1])
+        if link and link:find("|H") then return link, tonumber(qty) or 1, lp[2] end
     end
+end
+
+-- Only looted coin counts. Some clients send vendor sales, quest gold and mail as
+-- "You gained: ..." through the same event; those are skipped.
+local LOOT_MONEY_PATTERNS = {}
+for _, name in ipairs({ "YOU_LOOT_MONEY", "LOOT_MONEY_SPLIT", "YOU_LOOT_MONEY_GUILD", "LOOT_MONEY_SPLIT_GUILD" }) do
+    local pat = toPattern(_G[name])
+    if pat then table.insert(LOOT_MONEY_PATTERNS, pat) end
+end
+if #LOOT_MONEY_PATTERNS == 0 then
+    LOOT_MONEY_PATTERNS = { "^You loot ", "^Your share of the loot is " }
+end
+
+local function isLootMoney(msg)
+    for _, pat in ipairs(LOOT_MONEY_PATTERNS) do
+        if msg:find(pat) then return true end
+    end
+    return false
 end
 
 local function parseMoney(msg)
@@ -133,7 +156,11 @@ end
 
 -- Called when combat ends or he leaves an instance: one line summing up what he held back
 function GC:CatchUp()
-    if self:IsQuiet() or (held.loots == 0 and held.copper == 0) then return end
+    if self:IsQuiet() then return end
+    local nothingHeld = held.loots == 0 and held.copper == 0
+    -- a rank-up earned while he kept quiet comes after the recap
+    if session.pendingRank then C_Timer.After(nothingHeld and 0.5 or 4, function() self:AnnounceRank() end) end
+    if nothingHeld then return end
     local vars = {
         count = held.loots, greys = held.greys, gold = formatMoney(held.copper),
         item = held.best or "nothing worth mentioning",
@@ -285,14 +312,27 @@ function GC:React(link, quality, itemID, qty)
     end
 end
 
-function GC:OnLoot(link, qty)
+-- What a vendor pays for one of these (0 if it can't be sold or the client doesn't say)
+-- newer clients (like WoW: Forever) only have it as C_Item.GetItemInfo
+local getItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local function sellPrice(link)
+    if not getItemInfo then return 0 end
+    local price = select(11, getItemInfo(link))
+    return type(price) == "number" and price or 0
+end
+
+function GC:OnLoot(link, qty, looted)
     local itemID = tonumber(link:match("item:(%d+)"))
     if not itemID or not Item or not Item.CreateFromItemLink then
-        return self:React(link, 1, itemID, qty)
+        self:CutForItem(link, qty, looted)
+        self:React(link, 1, itemID, qty)
+        return
     end
     local item = Item:CreateFromItemLink(link)
     if item:IsItemEmpty() then return end
     item:ContinueOnItemLoad(function()
+        -- the cut first, so a hiccup in his comment can never cost him money
+        self:CutForItem(link, qty, looted)
         self:React(link, item:GetItemQuality() or 1, itemID, qty)
     end)
 end
@@ -300,6 +340,7 @@ end
 function GC:OnMoney(copper)
     if copper <= 0 then return end
     self.db.stats.copper = self.db.stats.copper + copper
+    self:TakeCut(copper, "looted coin")
     if self:IsQuiet() then
         held.copper = held.copper + copper
         return
@@ -314,6 +355,115 @@ function GC:OnMoney(copper)
         self:AdjustMood(1)
         if self:WantsChatter() then self:Say("money", vars) end
     end
+end
+
+----------------------------------------------------------------------
+-- Grizzik's cut: a pretend share of the coin and vendor value of everything you loot.
+-- Nothing leaves your bags; his savings only ever go up and decide his rank.
+-- Every promotion comes with a raise. The savings thresholds are scaled to the rates,
+-- so a rank still arrives after the same amount of gold earned (5g, 50g, 200g, 500g,
+-- 2500g, 5000g, 10000g). Trade Prince is the top: his 20% only grows his savings.
+local RANKS = {
+    -- savings (copper), title, his rate at this rank
+    { 0,        "Unpaid Intern",        0.10 },
+    { 5000,     "Street Hustler",       0.11 },  -- 50s
+    { 50000,    "Junk Dealer",          0.12 },  -- 5g
+    { 230000,   "Booty Bay Shopkeeper", 0.13 },  -- 23g
+    { 620000,   "Venture Co. Foreman",  0.14 },  -- 62g: about level 60
+    { 3400000,  "Cartel Accountant",    0.15 },  -- 340g
+    { 7150000,  "Baron of Booty Bay",   0.16 },  -- 715g
+    { 15000000, "Trade Prince",         0.20 },  -- 1500g: ~220 hours of farming at 60
+}
+
+local function rankFor(copper)
+    local idx = 1
+    for i, r in ipairs(RANKS) do
+        if copper >= r[1] then idx = i end
+    end
+    return idx
+end
+
+function GC:Rank()
+    return RANKS[self.db.stats.rank][2]
+end
+
+-- name and savings needed for the next rank, or nil at the top
+function GC:NextRank()
+    local r = RANKS[self.db.stats.rank + 1]
+    if r then return r[2], r[1] end
+end
+
+-- savings needed for his current rank
+function GC:RankFloor()
+    return RANKS[self.db.stats.rank][1]
+end
+
+-- his current rate, as a whole percentage
+function GC:CutRate()
+    return math.floor(RANKS[self.db.stats.rank][3] * 100 + 0.5)
+end
+
+function GC:Savings()
+    return math.floor(self.db.stats.cut)
+end
+
+-- /goblin debug: prints every cut he takes (and skips) to chat
+function GC:Debug(msg)
+    if self.db.debug then print("|cff808080Goblin debug:|r " .. msg) end
+end
+
+function GC:CutForItem(link, qty, looted)
+    local each = sellPrice(link)
+    local what = link .. (qty > 1 and ("x" .. qty) or "")
+    if not looted then return self:Debug(what .. ": not looted (crafted, quest or bought), no cut") end
+    if each == 0 then return self:Debug(what .. ": no vendor value, no cut") end
+    self:TakeCut(each * qty, what)
+end
+
+function GC:TakeCut(copper, source)
+    if not copper or copper <= 0 then return end
+    local st = self.db.stats
+    local rate = RANKS[st.rank][3]
+    st.cut = st.cut + copper * rate
+    self:Debug(("%s worth %s: took %s (%d%%), savings %s"):format(source or "?", formatMoney(copper),
+        formatMoney(math.floor(copper * rate + 0.5)), math.floor(rate * 100 + 0.5), formatMoney(self:Savings())))
+    local idx = rankFor(st.cut)
+    if idx > st.rank then
+        st.rank = idx
+        session.pendingRank = true
+        -- let the loot line have its moment first
+        C_Timer.After(3, function() self:AnnounceRank() end)
+    end
+    if self.UI then self.UI:UpdateTitle() end -- the gold bar fills a little
+end
+
+-- Auction house sales: gold taken out of a mail the game marks as a sale invoice.
+-- Only "seller" invoices count, so gold mailed between alts or friends never does.
+local function onTakeMail(index)
+    if not GC.db or not GetInboxInvoiceInfo or not GetInboxHeaderInfo then return end
+    if GetInboxInvoiceInfo(index) ~= "seller" then return GC:Debug("mail taken: not an auction sale, no cut") end
+    local _, _, sender, subject, money = GetInboxHeaderInfo(index)
+    if type(money) ~= "number" or money <= 0 then return end
+    -- taking a mail can go through both functions below; count each mail once
+    local key = ("%s|%s|%d"):format(tostring(sender), tostring(subject), money)
+    session.mailSeen = session.mailSeen or {}
+    if GetTime() - (session.mailSeen[key] or -100) < 10 then return end
+    session.mailSeen[key] = GetTime()
+    GC:TakeCut(money, "auction sale")
+    GC:AdjustMood(3)
+    GC:Say("auction_sold", { gold = formatMoney(money) })
+end
+if TakeInboxMoney then hooksecurefunc("TakeInboxMoney", onTakeMail) end
+if AutoLootMailItem then hooksecurefunc("AutoLootMailItem", onTakeMail) end
+
+-- The big moment; waits for combat or a dungeon to be over (CatchUp calls it again)
+function GC:AnnounceRank()
+    if not session.pendingRank or self:IsQuiet() then return end
+    session.pendingRank = nil
+    print(("|cff33ff99Goblin:|r Grizzik is now a |cffffd100%s|r! His savings: %s. His cut: %d%%."):format(
+        self:Rank(), formatMoney(self:Savings()), self:CutRate()))
+    self:AdjustMood(25)
+    self:Say("rank_" .. self.db.stats.rank, nil, { hype = true, jackpot = true, force = true })
 end
 
 ----------------------------------------------------------------------
@@ -383,6 +533,7 @@ local DEMO = {
     { "drought",   28,  "drought",   nil, { streak = 30 } },
     { "repair",    52,  "repair",    nil, { gold = 370000 } },
     { "gold",      75,  "money_big", nil, { gold = 1234567 }, { hype = true, jackpot = true } },
+    { "rankup",    80,  "rank_4",    nil, nil, { hype = true, jackpot = true } },
     { "epic",      92,  "epic",      4,   nil, { hype = true, jackpot = true } },
     { "legendary", 100, "legendary", 5,   nil, { hype = true, jackpot = true } },
 }
@@ -470,6 +621,7 @@ function GC:ApplySettings()
     self.UI:Refresh()
     self.UI:LoadGoblin(1)
     self.UI:UpdateMood()
+    self.UI:UpdateTitle()
 end
 
 -- Settings back to defaults; keeps stats, mood and position
@@ -484,6 +636,8 @@ end
 function GC:ResetStats()
     wipe(self.db.stats)
     copyDefaults(defaults.stats, self.db.stats)
+    session.pendingRank = nil
+    self.UI:UpdateTitle()
 end
 
 function GC:ResetAll()
@@ -542,10 +696,11 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
         return
     elseif event == "CHAT_MSG_LOOT" then
         if type(arg1) ~= "string" then return end -- can be a secret/protected value on some clients
-        local link, qty = parseLoot(arg1)
-        if link then GC:OnLoot(link, qty) end
+        local link, qty, looted = parseLoot(arg1)
+        if link then GC:OnLoot(link, qty, looted) end
     elseif event == "CHAT_MSG_MONEY" then
         if type(arg1) ~= "string" then return end
+        if not isLootMoney(arg1) then return GC:Debug("money message, not loot (vendor, quest or mail), no cut") end
         GC:OnMoney(parseMoney(arg1))
     elseif event == "PLAYER_DEAD" then
         GC:AdjustMood(-8)
@@ -635,7 +790,13 @@ SlashCmdList.GOBLINCOMMENTARY = function(input)
         print_(("Loots: %d  Greys: %d  Epics+: %d  Coin: %s  Mood: %s (%d)"):format(
             s.loots, s.greys, s.epics, formatMoney(s.copper), GC:MoodLabel(), db.mood))
         print_(("Harassment reports filed: %d (%s)  Bribes paid: %d"):format(s.pokes, GC:PokeRank(), s.bribes))
+        local nextName, nextAt = GC:NextRank()
+        print_(("His savings: %s (%s, %d%% cut)%s"):format(formatMoney(GC:Savings()), GC:Rank(), GC:CutRate(),
+            nextName and ("  Next: %s at %s"):format(nextName, formatMoney(nextAt)) or "  Top rank!"))
         if s.bestLink then print_("Best ever: " .. s.bestLink) end
+    elseif cmd == "debug" then
+        db.debug = not db.debug
+        print_("Debug messages " .. (db.debug and "on: every cut he takes or skips shows in chat." or "off."))
     elseif cmd == "where" then
         -- what he sees here, for adding places
         local key = GC:FindPlace()

@@ -488,6 +488,60 @@ GC.Lines = {
     },
 }
 
+-- Taking the gold from an auction house sale out of the mail; {gold} = what you got
+GC.Lines.auction_sold = {
+    "Your auction sold! {gold}. Ten percent for me, as agreed. We didn't agree. Ten percent.",
+    "{gold} from the auction house! Somebody actually bought that. I love this economy.",
+    "Sold! {gold}. The auction house took its cut, now I take mine. That's how business works.",
+    "{gold}. You sold something for real money. I'm almost proud. My cut, please.",
+    "Auction money! {gold}. Somewhere, a buyer is regretting everything.",
+    "{gold} in the mail. The best kind of mail. The only kind of mail, really.",
+}
+
+-- Rank-ups: his pretend cut of your loot pushed him to a new rank, with a raise (Core.lua RANKS)
+GC.Lines.rank_2 = {
+    "Street Hustler! And my rate goes up to eleven percent. Hustlers gotta hustle.",
+    "Fifty silver in my pocket! I'm a Street Hustler now. Watch me hustle.",
+    "Street Hustler! I've got savings now. Small savings. Tiny, really. But mine.",
+    "Promotion! From Unpaid Intern to Street Hustler. My mother would be so proud. Then she'd ask for a loan.",
+}
+GC.Lines.rank_3 = {
+    "Junk Dealer! New title, new rate. Twelve percent. Don't look at me like that.",
+    "Five gold saved. I'm officially a Junk Dealer. All your greys finally mean something.",
+    "Junk Dealer! Every grey you loot is a business opportunity now. Keep them coming. ...Not too many.",
+    "I'm a Junk Dealer now. It's not glamorous, but junk is a growth market.",
+}
+GC.Lines.rank_4 = {
+    "Shopkeeper! Thirteen percent now. Rent in Booty Bay isn't cheap.",
+    "Look at those savings! I'm a Booty Bay Shopkeeper now. I've got a counter. And a little bell.",
+    "Booty Bay Shopkeeper! I'll be overcharging pirates by the end of the week.",
+    "I own a shop now. In Booty Bay. Well, a stall. A corner of a stall. It counts.",
+}
+GC.Lines.rank_5 = {
+    "Foreman! Fourteen percent. Management fees, you understand.",
+    "Venture Co. Foreman! I've got a hard hat and people to yell at. Starting with you. Loot faster.",
+    "The Venture Co. made me a foreman. I'm management now.",
+    "Foreman! I get a clipboard. I've never been this powerful.",
+}
+GC.Lines.rank_6 = {
+    "Cartel Accountant. I ran the numbers, and my cut is now fifteen percent. The numbers agree with me.",
+    "Cartel Accountant! I know where my gold is, and I know where everyone else's is hidden.",
+    "I'm a Cartel Accountant now. I count other people's money. My favorite hobby, now a career.",
+    "Look at those savings. The cartel wants me on the books. I AM the books.",
+}
+GC.Lines.rank_7 = {
+    "Baron! Sixteen percent. Nobility has expenses. Mostly hats.",
+    "Baron of Booty Bay! Bow, peasant. ...Fine, a nod is okay.",
+    "They're calling me Baron now. Gold buys a lot of respect in Booty Bay.",
+    "Baron Grizzik. Say it slowly. Savor it. Now say it louder.",
+}
+GC.Lines.rank_8 = {
+    "Trade Prince! My cut is now twenty percent. Non-negotiable. Don't even try.",
+    "TRADE PRINCE! I'd like to thank... me. Mostly me. A little bit you.",
+    "Trade Prince Grizzik. The cartels answer to me now. Your loot still answers to me. Same as always.",
+    "Trade Prince. Me. There's nowhere left to climb. ...Unless I invent a new rank. Keep looting.",
+}
+
 ----------------------------------------------------------------------
 -- Places: one line when you arrive. Dungeons and raids are matched by
 -- instance ID (works in every client language); towns and zones by their

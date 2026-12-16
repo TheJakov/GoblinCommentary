@@ -227,26 +227,29 @@ function O:Build()
     checkbox(p, "Idle emotes", "Every minute or two he dances, sulks, flexes or cries on his own: more often when ecstatic or grumpy, less when content.", R, top - 54,
         function() return db().idleEmotes end,
         function(v) db().idleEmotes = v end)
+    checkbox(p, "Show his title", "His rank under the mood bar: Unpaid Intern up to Trade Prince, as his pretend cut of your loot grows. Every promotion raises his rate. Hover over him to see his savings.", R, top - 80,
+        function() return db().showTitle end,
+        function(v) db().showTitle = v; GC.UI:UpdateTitle() end)
 
     slider(p, "Scale", "Size of the whole goblin panel.",
-        R, top - 90, 0.5, 2, 0.05, "%.2f",
+        R, top - 116, 0.5, 2, 0.05, "%.2f",
         function() return db().scale end,
         function(v) db().scale = v; GC.UI:Refresh() end)
     slider(p, "Camera distance", "1 = face close-up, higher shows more of his body.",
-        R, top - 138, 1, 4, 0.1, "%.1f",
+        R, top - 164, 1, 4, 0.1, "%.1f",
         function() return db().camDist end,
         function(v) db().camDist = v; GC.UI:FrameCamera() end)
     slider(p, "Model offset X", "Shift the goblin left or right inside his frame.",
-        R, top - 186, -50, 50, 1, "%d",
+        R, top - 212, -50, 50, 1, "%d",
         function() return db().nudge[1] end,
         function(v) db().nudge[1] = v; GC.UI:FrameCamera() end)
     slider(p, "Model offset Y", "Shift the goblin up or down inside his frame.",
-        R, top - 234, -50, 50, 1, "%d",
+        R, top - 260, -50, 50, 1, "%d",
         function() return db().nudge[2] end,
         function(v) db().nudge[2] = v; GC.UI:FrameCamera() end)
 
     local test = button(p, "Say something", 120, function() GC:Test() end)
-    test:SetPoint("TOPLEFT", R, top - 280)
+    test:SetPoint("TOPLEFT", R, top - 306)
     local resetPos = button(p, "Reset position", 120, function() db().point = nil; GC.UI:ResetPosition() end)
     resetPos:SetPoint("LEFT", test, "RIGHT", 8, 0)
 
@@ -263,9 +266,11 @@ function O:Build()
         local s = db().stats
         self:SetText(("Loots seen: |cffffffff%d|r    Greys suffered: |cff9d9d9d%d|r    Epics+: |cffa335ee%d|r\n" ..
             "Coin looted: %s    Mood: %s (%d)\n" ..
+            "His savings: %s  |cffffd100(%s, %d%% cut)|r\n" ..
             "Harassment reports filed: |cffff8040%d|r  |cff808080(%s)|r    Bribes paid: |cffffd100%d|r\n" ..
             "Best drop ever: %s"):format(
             s.loots, s.greys, s.epics, GC.FormatMoney(s.copper), GC:MoodLabel(), db().mood,
+            GC.FormatMoney(GC:Savings()), GC:Rank(), GC:CutRate(),
             s.pokes, GC:PokeRank(), s.bribes, s.bestLink or "|cff808080nothing yet|r"))
     end
     table.insert(widgets, stats)
@@ -277,9 +282,9 @@ function O:Build()
         "If he's already happy, he takes it anyway.")
 
     local resetStats = button(p, "Reset stats", 120, function()
-        confirm("Reset Grizzik's lifetime stats?", function() GC:ResetStats(); O:Refresh() end)
+        confirm("Reset Grizzik's lifetime stats?\n(His savings and rank start over too.)", function() GC:ResetStats(); O:Refresh() end)
     end)
-    resetStats:SetPoint("TOPLEFT", L, statsTop - 114)
+    resetStats:SetPoint("TOPLEFT", L, statsTop - 134)
     local resetSettings = button(p, "Default settings", 120, function()
         confirm("Restore all Goblin Commentary settings to defaults?\n(Stats and position are kept.)",
             function() GC:ResetSettings(); O:Refresh() end)

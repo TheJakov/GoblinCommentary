@@ -1,5 +1,11 @@
 # Goblin Commentary
 
+## Unreleased
+
+Grizzik has more to say.
+
+- 77 new lines where you hear him most: greens and blues (+10 each), greys (+6), after-combat recaps (+18), big paydays, level-ups, deaths, dry streaks, repeats, grumpy moods and happy bribes. Over 1,000 lines in total
+
 ## v1.4.2
 
 - Fixed: **Open All** on several auction sale mails showed a bubble for each one in quick succession. Now he waits until you're done and says one line with the total (8 new lines)

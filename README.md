@@ -45,7 +45,7 @@ Grizzik is a fully animated in-game 3D goblin. His mood rises and falls with you
 
 ## Features
 
-- **Live loot commentary**: a speech bubble reacts to every item and coin you loot, with 920 lines across every quality tier and place.
+- **Live loot commentary**: a speech bubble reacts to every item and coin you loot, with over 1,000 lines across every quality tier and place.
 - **Knows when to shut up**: quiet during combat and in dungeons and raids by default, then one catch-up line summing up what you looted.
 - **Mood system**: good loot cheers him up, junk and deaths drag him down, and he drifts back to neutral over time.
   `Despairing → Grumpy → Content → Giddy → Ecstatic`

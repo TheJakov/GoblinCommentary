@@ -1,6 +1,6 @@
 # Goblin Commentary
 
-## Unreleased
+## v1.4.3
 
 Grizzik has more to say.
 

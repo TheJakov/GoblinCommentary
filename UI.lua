@@ -183,6 +183,8 @@ function UI:Init()
 
     local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     title:SetPoint("TOPLEFT", cutBar, "BOTTOMLEFT", 0, -2)
+    title:SetWordWrap(false)
+    title.font, title.size, title.flags = title:GetFont()
     self.title = title
 
     -- speech bubble
@@ -334,6 +336,21 @@ function UI:UpdateMood()
     self:SetFace()
 end
 
+-- Long titles (Booty Bay Shopkeeper) get a slightly smaller font instead of running past the frame's
+-- right edge, with a small gap. Measured once at full size: text width grows in step with font size, and re-measuring
+-- right after SetFont can return the old width.
+local TITLE_MAX_WIDTH = 112
+function UI:SetTitleText(text)
+    local t = self.title
+    if t.font then t:SetFont(t.font, t.size, t.flags) end
+    t:SetText(text)
+    local width = t:GetStringWidth()
+    if t.font and width > TITLE_MAX_WIDTH then
+        -- whole sizes only: fonts are drawn at whole pixel heights, so 9.5 can look like 10
+        t:SetFont(t.font, math.max(7, math.floor(t.size * TITLE_MAX_WIDTH / width)), t.flags)
+    end
+end
+
 -- Same panel height either way: with the title shown, name and mood bar move up to make room
 function UI:UpdateTitle()
     if not self.title then return end
@@ -342,7 +359,7 @@ function UI:UpdateTitle()
     self.name:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 90, show and -9 or -12)
     self.bar:ClearAllPoints()
     self.bar:SetPoint("TOPLEFT", self.frame, "TOPLEFT", 90, show and -26 or -40)
-    self.title:SetText(GC:Rank())
+    self:SetTitleText(GC:Rank())
     self.title:SetShown(show)
     self.cutBar:SetShown(show)
     local nextName, nextAt = GC:NextRank()

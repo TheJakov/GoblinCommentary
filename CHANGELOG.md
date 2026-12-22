@@ -1,5 +1,9 @@
 # Goblin Commentary
 
+## v1.4.4
+
+- Fixed: long titles such as *Booty Bay Shopkeeper* ran past the right edge of Grizzik's panel. Now they get a slightly smaller font so they fit
+
 ## v1.4.3
 
 Grizzik has more to say.
